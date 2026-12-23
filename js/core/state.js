@@ -1,0 +1,55 @@
+        /* ==========================================================================
+           4. STATE APLIKASI & INISIALISASI
+           ========================================================================== */
+        const state = {
+            activeCategory: 'ALL',
+            chipsVisible: true,
+            confirmedSymptoms: new Set(),
+            deniedSymptoms: new Set(),
+            followUpQueue: [],
+            followUpCount: 0,
+            maxFollowUps: 3,
+            phase: 'INITIAL' // INITIAL | FOLLOW_UP | FINISHED
+        };
+
+        window.onload = function () {
+            NB_MODEL = trainNaiveBayes(TRAINING_DATASET);
+            renderSymptomChips();
+            resetConsultation();
+        };
+
+        function getFeatureObj(key) { return SYMPTOM_FEATURES.find(f => f.key === key); }
+        function getFeatureLabel(key) { const o = getFeatureObj(key); return o ? o.label : key; }
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function resetConsultation() {
+            state.confirmedSymptoms.clear();
+            state.deniedSymptoms.clear();
+            state.followUpQueue = [];
+            state.followUpCount = 0;
+            state.phase = 'INITIAL';
+
+            document.getElementById('chatMessages').innerHTML = '';
+            document.getElementById('chipsWrapper').classList.remove('hidden');
+            setInputEnabled(true);
+            renderSymptomChips();
+            updateLiveDashboard();
+
+            addSystemMessage(
+                `<p><strong>Halo! Selamat datang di CekSehat.</strong></p>
+                 <p style="margin-top: 5px; color: var(--text-secondary);">Ceritakan keluhan yang Anda rasakan (misalnya: <em>"saya demam, batuk, tapi tidak flu"</em>) atau klik langsung tombol gejala di bawah. Panel di sebelah kanan akan langsung memperbarui analisis secara real-time.</p>`
+            );
+        }
+
+        function setInputEnabled(enabled) {
+            const input = document.getElementById('userInput');
+            const btn = document.getElementById('sendBtn');
+            input.disabled = !enabled;
+            btn.disabled = !enabled;
+            input.placeholder = enabled
+                ? 'Ketik keluhan (misal: saya demam, batuk, tapi tidak flu)...'
+                : 'Analisis selesai. Klik "Konsultasi Baru" untuk mengulang.';
+        }
+

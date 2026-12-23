@@ -1,0 +1,196 @@
+        /* ==========================================================================
+           1. DEFINISI 16 FITUR GEJALA, KATEGORI & SINONIM BAHASA INDONESIA
+           ========================================================================== */
+        const SYMPTOM_FEATURES = [
+            { key: 'demam', label: 'Demam', cat: 'umum_kulit', question: 'demam atau suhu tubuh terasa panas', keywords: ['demam', 'panas', 'meriang', 'menggigil', 'suhu tinggi', 'badan panas'] },
+            { key: 'flu', label: 'Pilek / Flu', cat: 'pernapasan', question: 'pilek, flu, atau hidung tersumbat', keywords: ['flu', 'pilek', 'ingus', 'meler', 'hidung tersumbat', 'hidung berair', 'mampet'] },
+            { key: 'batuk', label: 'Batuk', cat: 'pernapasan', question: 'batuk (kering atau berdahak)', keywords: ['batuk', 'berdahak', 'batuk kering'] },
+            { key: 'sakit_tenggorokan', label: 'Sakit Tenggorokan', cat: 'pernapasan', question: 'sakit tenggorokan atau nyeri saat menelan', keywords: ['tenggorokan', 'nyeri telan', 'sakit menelan', 'radang', 'serak'] },
+            { key: 'sesak_napas', label: 'Sesak Napas', cat: 'pernapasan', question: 'sesak napas atau dada terasa berat saat bernapas', keywords: ['sesak', 'napas', 'nafas', 'engap', 'susah bernapas'] },
+            { key: 'nyeri_otot', label: 'Nyeri Otot', cat: 'umum_kulit', question: 'nyeri otot, pegal-pegal, atau nyeri sendi', keywords: ['nyeri otot', 'pegal', 'linu', 'nyeri sendi', 'sendi', 'badan sakit', 'ngilu'] },
+            { key: 'sakit_kepala', label: 'Sakit Kepala', cat: 'umum_kulit', question: 'sakit kepala atau pusing', keywords: ['sakit kepala', 'pusing', 'pening', 'nyeri kepala', 'migrain', 'cekot'] },
+            { key: 'mual_muntah', label: 'Mual / Muntah', cat: 'pencernaan', question: 'mual atau muntah', keywords: ['mual', 'muntah', 'eneg', 'ingin muntah'] },
+            { key: 'nyeri_ulu_hati', label: 'Nyeri Ulu Hati', cat: 'pencernaan', question: 'nyeri di ulu hati atau perut bagian atas', keywords: ['ulu hati', 'maag', 'lambung', 'perih di perut', 'asam lambung'] },
+            { key: 'diare', label: 'Diare', cat: 'pencernaan', question: 'diare atau buang air besar cair', keywords: ['diare', 'mencret', 'bab cair', 'sering bab'] },
+            { key: 'nyeri_perut', label: 'Nyeri Perut', cat: 'pencernaan', question: 'nyeri atau kram pada bagian perut', keywords: ['nyeri perut', 'sakit perut', 'mulas', 'kram perut', 'kembung', 'begah'] },
+            { key: 'bintik_merah', label: 'Bintik Merah', cat: 'umum_kulit', question: 'muncul bintik-bintik merah atau ruam di kulit', keywords: ['bintik merah', 'ruam', 'bercak merah', 'bintik'] },
+            { key: 'lidah_kotor', label: 'Lidah Kotor', cat: 'pencernaan', question: 'lidah tampak kotor atau berselaput putih', keywords: ['lidah kotor', 'lidah putih', 'pahit di lidah', 'lidah berselaput'] },
+            { key: 'bersin', label: 'Bersin-bersin', cat: 'pernapasan', question: 'sering bersin-bersin', keywords: ['bersin', 'hidung gatal', 'mata gatal'] },
+            { key: 'hilang_penciuman', label: 'Hilang Penciuman', cat: 'pernapasan', question: 'berkurang atau hilangnya indra penciuman/perasa', keywords: ['penciuman', 'anosmia', 'tidak bisa mencium', 'hilang bau', 'hambar'] },
+            { key: 'lemas', label: 'Lemas', cat: 'umum_kulit', question: 'badan terasa lemas atau sangat kelelahan', keywords: ['lemas', 'lelah', 'letih', 'lesu', 'capek', 'tidak bertenaga', 'drop'] }
+        ];
+
+        const DISEASE_INFO = {
+            'Influenza': {
+                urgency: 'Rendah',
+                description: 'Infeksi virus pada saluran pernapasan atas yang umum terjadi dan mudah menular melalui percikan udara.',
+                solutions: [
+                    'Istirahat cukup (7–8 jam sehari) agar sistem imun dapat melawan infeksi virus.',
+                    'Konsumsi penurun demam/pereda nyeri bebas (seperti Paracetamol) sesuai dosis anjuran.',
+                    'Gunakan uap air hangat atau semprotan saline untuk melegakan hidung tersumbat.'
+                ],
+                recommended: [
+                    'Perbanyak air putih hangat, sup kaldu, atau teh dengan madu.',
+                    'Gunakan masker saat berinteraksi dengan orang sekitar.',
+                    'Konsumsi makanan bergizi dan buah kaya Vitamin C.'
+                ],
+                notRecommended: [
+                    'Hindari minuman dingin/es dan makanan berminyak.',
+                    'Jangan begadang atau melakukan olahraga berat.',
+                    'Jangan minum antibiotik tanpa resep dokter.'
+                ],
+                redFlags: [
+                    'Demam tidak turun setelah lebih dari 3–4 hari.',
+                    'Mulai muncul sesak napas atau nyeri di dada.'
+                ]
+            },
+            'ISPA': {
+                urgency: 'Sedang',
+                description: 'Infeksi akut pada saluran pernapasan (hidung, tenggorokan, hingga paru-paru) akibat virus atau bakteri.',
+                solutions: [
+                    'Periksakan ke dokter jika batuk berlangsung lebih dari seminggu atau disertai sesak napas.',
+                    'Berkumur dengan air garam hangat untuk membantu meredakan radang tenggorokan.',
+                    'Jaga sirkulasi udara dan kelembapan di dalam ruangan.'
+                ],
+                recommended: [
+                    'Minum air putih hangat secara teratur untuk mengencerkan dahak.',
+                    'Istirahat cukup di lingkungan bebas asap dan debu.',
+                    'Gunakan masker saat berada di tempat umum.'
+                ],
+                notRecommended: [
+                    'Hindari asap rokok, asap kendaraan, dan polusi udara.',
+                    'Hindari makanan pedas, berminyak, dan minuman bersoda.'
+                ],
+                redFlags: [
+                    'Napas terasa semakin pendek atau berbunyi (mengi).',
+                    'Batuk disertai darah atau demam tinggi terus-menerus.'
+                ]
+            },
+            'Demam Berdarah (DBD)': {
+                urgency: 'Tinggi',
+                description: 'Infeksi virus dengue yang ditularkan melalui gigitan nyamuk Aedes aegypti dan memerlukan pemantauan kadar trombosit.',
+                solutions: [
+                    'Segera ke dokter atau IGD untuk pemeriksaan darah (cek trombosit dan hematokrit).',
+                    'Kompres hangat pada lipatan tubuh dan konsumsi Paracetamol untuk menurunkan demam.',
+                    'Pantau kecukupan cairan setiap jam untuk mencegah dehidrasi.'
+                ],
+                recommended: [
+                    'Perbanyak air putih, oralit, air kelapa, atau jus jambu biji.',
+                    'Istirahat total di tempat tidur dan hindari gigitan nyamuk.'
+                ],
+                notRecommended: [
+                    'Dilarang mengonsumsi Ibuprofen atau Aspirin karena berisiko memicu perdarahan.',
+                    'Jangan menunda tes darah jika demam tinggi menetap 2–3 hari.'
+                ],
+                redFlags: [
+                    'Mimisan, gusi berdarah, atau bintik merah yang meluas.',
+                    'Nyeri perut hebat, muntah terus-menerus, atau tangan/kaki dingin.'
+                ]
+            },
+            'Tipes (Demam Tifoid)': {
+                urgency: 'Tinggi',
+                description: 'Infeksi bakteri Salmonella typhi pada saluran pencernaan akibat makanan atau minuman yang kurang higienis.',
+                solutions: [
+                    'Kunjungi dokter untuk pemeriksaan laboratorium (tes Widal/Tubex) dan resep antibiotik.',
+                    'Istirahat total (bed rest) selama masa demam dan pemulihan.',
+                    'Terapkan pola makan lunak porsi kecil namun sering.'
+                ],
+                recommended: [
+                    'Konsumsi bubur, nasi tim, sup ayam hangat, dan telur rebus.',
+                    'Minum air matang yang cukup dan cuci tangan sebelum makan.'
+                ],
+                notRecommended: [
+                    'Hindari makanan pedas, asam, bersantan kental, dan lalapan mentah.',
+                    'Jangan jajan sembarangan dan hindari aktivitas berat.'
+                ],
+                redFlags: [
+                    'Demam tinggi bertahan lebih dari 5 hari.',
+                    'Nyeri perut hebat atau pasien sangat lemas hingga sulit makan/minum.'
+                ]
+            },
+            'GERD / Maag Akut': {
+                urgency: 'Sedang',
+                description: 'Kondisi naiknya asam lambung ke kerongkongan atau iritasi dinding lambung yang memicu nyeri ulu hati dan mual.',
+                solutions: [
+                    'Konsumsi penetral asam lambung (Antasida) untuk meredakan keluhan awal.',
+                    'Duduk tegak dan longgarkan pakaian di sekitar perut.',
+                    'Atur jadwal makan teratur dengan porsi kecil setiap 3–4 jam.'
+                ],
+                recommended: [
+                    'Tinggikan kepala saat tidur (2 bantal) agar asam lambung tidak naik.',
+                    'Pilih makanan ramah lambung seperti oatmeal, pisang, dan roti gandum.'
+                ],
+                notRecommended: [
+                    'Jangan langsung berbaring setelah makan (beri jeda 2–3 jam).',
+                    'Hindari kopi, teh pekat, soda, cokelat, makanan pedas, dan asam.'
+                ],
+                redFlags: [
+                    'Nyeri dada menjalar ke lengan/punggung atau muntah darah.',
+                    'BAB berwarna hitam pekat atau sulit menelan.'
+                ]
+            },
+            'Diare Akut': {
+                urgency: 'Sedang',
+                description: 'Peradangan saluran pencernaan akibat infeksi atau makanan tercemar yang ditandai dengan BAB cair berulang.',
+                solutions: [
+                    'Cegah dehidrasi dengan minum Oralit setiap selesai BAB cair.',
+                    'Konsumsi suplemen Zinc dan probiotik sesuai aturan pakai.',
+                    'Ke dokter jika diare tidak membaik lebih dari 2 hari.'
+                ],
+                recommended: [
+                    'Makan bubur nasi, pisang, dan roti panggang yang mudah dicerna.',
+                    'Minum air putih matang atau kuah sup hangat sedikit demi sedikit.'
+                ],
+                notRecommended: [
+                    'Hindari susu dan produk olahannya sementara waktu.',
+                    'Hindari makanan pedas, berminyak, bersantan, dan kafein.'
+                ],
+                redFlags: [
+                    'Tanda dehidrasi berat (jarang BAK, pusing saat berdiri, mulut kering).',
+                    'BAB disertai darah atau lendir.'
+                ]
+            },
+            'Rinitis Alergi': {
+                urgency: 'Rendah',
+                description: 'Reaksi alergi pada selaput lendir hidung akibat pemicu seperti debu, bulu hewan, atau udara dingin.',
+                solutions: [
+                    'Identifikasi dan jauhi pemicu alergi di sekitar kamar.',
+                    'Cuci hidung dengan larutan saline (NaCl 0.9%).',
+                    'Gunakan obat antihistamin bebas bila gejala mengganggu.'
+                ],
+                recommended: [
+                    'Rutin mengganti sprei dan membersihkan filter AC.',
+                    'Gunakan masker saat membersihkan ruangan berdebu.'
+                ],
+                notRecommended: [
+                    'Jangan menggosok mata atau hidung terlalu keras.',
+                    'Hindari menumpuk karpet tebal atau boneka berbulu.'
+                ],
+                redFlags: [
+                    'Disertai sesak napas atau napas berbunyi.',
+                    'Terjadi pembengkakan di bibir atau kelopak mata.'
+                ]
+            },
+            'COVID-19': {
+                urgency: 'Tinggi',
+                description: 'Infeksi saluran pernapasan akibat virus SARS-CoV-2 yang sering ditandai demam, batuk, sesak napas, dan hilang penciuman.',
+                solutions: [
+                    'Lakukan tes swab antigen/PCR dan segera konsultasikan ke dokter.',
+                    'Isolasi mandiri di ruangan berventilasi baik.',
+                    'Pantau saturasi oksigen (SpO2) secara berkala bila ada oksimeter.'
+                ],
+                recommended: [
+                    'Istirahat total, banyak minum air putih, dan konsumsi makanan tinggi protein.',
+                    'Gunakan masker medis saat berada dekat anggota keluarga.'
+                ],
+                notRecommended: [
+                    'Jangan beraktivitas di luar rumah sebelum dipastikan aman.',
+                    'Jangan mengonsumsi antivirus/antibiotik keras tanpa resep dokter.'
+                ],
+                redFlags: [
+                    'Sesak napas yang memberat atau nyeri dada menetap.',
+                    'Saturasi oksigen (SpO2) di bawah 94%.'
+                ]
+            }
+        };
+

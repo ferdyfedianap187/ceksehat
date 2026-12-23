@@ -1,0 +1,61 @@
+        /* ==========================================================================
+           7. RESPONSIF MOBILE & MODE CETAK (PDF)
+           ========================================================================== */
+        @media (max-width: 960px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+            .chat-panel {
+                height: 76vh;
+            }
+            .side-dashboard {
+                position: static;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .two-col, .stats-row {
+                grid-template-columns: 1fr;
+            }
+            .brand-subtitle, .hide-mobile {
+                display: none;
+            }
+            .bubble {
+                max-width: 92%;
+            }
+            .header-inner {
+                padding: 10px 14px;
+            }
+            .dashboard-layout {
+                padding: 12px 12px 20px;
+            }
+        }
+
+        @media print {
+            body { background-color: #FFFFFF; }
+            .header, .chat-dock, .side-dashboard, .result-actions, .panel-header, .modal-backdrop {
+                display: none !important;
+            }
+            .dashboard-layout {
+                display: block;
+                padding: 0;
+                max-width: 100%;
+            }
+            .chat-panel {
+                height: auto;
+                border: none;
+                box-shadow: none;
+                overflow: visible;
+            }
+            .chat-messages {
+                overflow: visible;
+                padding: 0;
+            }
+            .msg-row:not(.result-row) {
+                display: none !important;
+            }
+            .result-card {
+                border: 1px solid #CBD5E1;
+                box-shadow: none;
+            }
+        }
