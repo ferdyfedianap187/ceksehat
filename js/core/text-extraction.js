@@ -1,29 +1,139 @@
         /* ==========================================================================
-           6. EKSTRAKSI TEKS ALAMI DENGAN PENANGANAN NEGASI DASAR
+           6. EKSTRAKSI TEKS ALAMI (KLAUSA NEGASI, BATAS KATA & FUZZY MATCHING)
            ========================================================================== */
+        const NEGATION_WORDS = new Set([
+            'tidak', 'bukan', 'tanpa', 'gak', 'nggak', 'ga', 'ngga', 'tdk', 'belum', 'minus'
+        ]);
+
+        const STOPWORDS_FUZZY = new Set([
+            'tidak', 'bukan', 'tanpa', 'gak', 'nggak', 'ga', 'ngga', 'tdk', 'belum', 'minus',
+            'saya', 'aku', 'kami', 'kita', 'kamu', 'anda', 'yang', 'dari', 'pada', 'dengan',
+            'atau', 'juga', 'cuma', 'hanya', 'akan', 'bisa', 'sudah', 'sedang', 'sangat',
+            'merasa', 'mengalami', 'merasakan', 'badan', 'bagian', 'sekali', 'banget', 'agak',
+            'dikit', 'sedikit', 'tapi', 'tetapi', 'namun', 'serta', 'karena', 'untuk', 'seperti',
+            'kalau', 'jika', 'sama', 'lagi', 'punya', 'masalah', 'nyeri', 'sakit', 'kepala',
+            'perut', 'kulit', 'mulut', 'makan', 'minum', 'terasa', 'kering', 'sejak', 'pagi',
+            'siang', 'sore', 'malam', 'hari', 'kemarin', 'minggu', 'bulan', 'lama', 'baru',
+            'mulai', 'tengah', 'sampai', 'terus', 'sering', 'sambil', 'ketika', 'saat', 'waktu'
+        ]);
+
+        function levenshteinDistance(a, b) {
+            if (a === b) return 0;
+            if (!a.length) return b.length;
+            if (!b.length) return a.length;
+
+            const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+            const curr = new Array(b.length + 1);
+
+            for (let i = 1; i <= a.length; i++) {
+                curr[0] = i;
+                for (let j = 1; j <= b.length; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    curr[j] = Math.min(
+                        curr[j - 1] + 1,
+                        prev[j] + 1,
+                        prev[j - 1] + cost
+                    );
+                }
+                for (let j = 0; j <= b.length; j++) prev[j] = curr[j];
+            }
+            return prev[b.length];
+        }
+
+        function isFuzzyTokenMatch(token, target) {
+            if (token === target) return true;
+            if (STOPWORDS_FUZZY.has(token)) return false;
+            if (target.length < 4 || token.length < 4) return false;
+
+            const maxDist = target.length >= 7 ? 2 : 1;
+            const lenDiff = Math.abs(token.length - target.length);
+            if (lenDiff > maxDist) return false;
+
+            const dist = levenshteinDistance(token, target);
+            if (dist > maxDist) return false;
+
+            // Untuk kata pendek/sedang (4-6 huruf) dengan panjang sama, hindari salah cocok antar kata berbeda
+            if (target.length <= 6 && lenDiff === 0 && dist === 1) {
+                return false;
+            }
+            return true;
+        }
+
+        function splitIntoClauses(text) {
+            const normalized = text
+                .toLowerCase()
+                .replace(/\bakan\s+tetapi\b/g, ' , ')
+                .replace(/\b(?:tapi|tetapi|namun|cuma|hanya|melainkan|sedangkan|kecuali|padahal)\b/g, ' , ')
+                .replace(/[,;.!?]+/g, ' , ')
+                .replace(/[^a-z0-9\s,]/g, ' ');
+
+            return normalized
+                .split(',')
+                .map(c => c.trim())
+                .filter(Boolean);
+        }
+
+        function findKeywordIndexInTokens(tokens, keyword) {
+            const kwTokens = keyword.toLowerCase().trim().split(/\s+/);
+            const len = kwTokens.length;
+            if (len === 0 || tokens.length < len) return -1;
+
+            // 1) Pencocokan batas kata persis (prioritas utama)
+            for (let i = 0; i <= tokens.length - len; i++) {
+                let exact = true;
+                for (let j = 0; j < len; j++) {
+                    if (tokens[i + j] !== kwTokens[j]) {
+                        exact = false;
+                        break;
+                    }
+                }
+                if (exact) return i;
+            }
+
+            // 2) Cadangan fuzzy matching untuk typo ringan (kata >= 4 huruf)
+            for (let i = 0; i <= tokens.length - len; i++) {
+                let fuzzy = true;
+                for (let j = 0; j < len; j++) {
+                    if (!isFuzzyTokenMatch(tokens[i + j], kwTokens[j])) {
+                        fuzzy = false;
+                        break;
+                    }
+                }
+                if (fuzzy) return i;
+            }
+
+            return -1;
+        }
+
         function extractSymptomsWithNegation(text) {
             const positives = new Set();
             const negatives = new Set();
             if (!text) return { positives, negatives };
 
-            const lower = text.toLowerCase();
-            const negationWords = ['tidak', 'bukan', 'tanpa', 'gak', 'nggak', 'ga', 'belum', 'minus'];
+            const clauses = splitIntoClauses(text);
 
-            SYMPTOM_FEATURES.forEach(f => {
-                for (let i = 0; i < f.keywords.length; i++) {
-                    const kw = f.keywords[i];
-                    const idx = lower.indexOf(kw);
-                    if (idx !== -1) {
-                        const prefix = lower.slice(Math.max(0, idx - 18), idx).trim();
-                        const wordsBefore = prefix.split(/\s+/);
-                        const lastTwo = wordsBefore.slice(-2);
-                        const isNegated = lastTwo.some(w => negationWords.includes(w));
+            clauses.forEach(clause => {
+                const tokens = clause.split(/\s+/).filter(Boolean);
+                if (tokens.length === 0) return;
 
-                        if (isNegated) negatives.add(f.key);
-                        else positives.add(f.key);
-                        break;
+                const negationIndex = tokens.findIndex(t => NEGATION_WORDS.has(t));
+
+                SYMPTOM_FEATURES.forEach(f => {
+                    for (let i = 0; i < f.keywords.length; i++) {
+                        const matchIdx = findKeywordIndexInTokens(tokens, f.keywords[i]);
+                        if (matchIdx !== -1) {
+                            const isNegated = negationIndex !== -1 && matchIdx > negationIndex;
+                            if (isNegated) {
+                                negatives.add(f.key);
+                                positives.delete(f.key);
+                            } else {
+                                positives.add(f.key);
+                                negatives.delete(f.key);
+                            }
+                            break;
+                        }
                     }
-                }
+                });
             });
 
             return { positives, negatives };

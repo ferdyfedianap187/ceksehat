@@ -5,7 +5,7 @@
             { key: 'demam', label: 'Demam', cat: 'umum_kulit', question: 'demam atau suhu tubuh terasa panas', keywords: ['demam', 'panas', 'meriang', 'menggigil', 'suhu tinggi', 'badan panas'] },
             { key: 'flu', label: 'Pilek / Flu', cat: 'pernapasan', question: 'pilek, flu, atau hidung tersumbat', keywords: ['flu', 'pilek', 'ingus', 'meler', 'hidung tersumbat', 'hidung berair', 'mampet'] },
             { key: 'batuk', label: 'Batuk', cat: 'pernapasan', question: 'batuk (kering atau berdahak)', keywords: ['batuk', 'berdahak', 'batuk kering'] },
-            { key: 'sakit_tenggorokan', label: 'Sakit Tenggorokan', cat: 'pernapasan', question: 'sakit tenggorokan atau nyeri saat menelan', keywords: ['tenggorokan', 'nyeri telan', 'sakit menelan', 'radang', 'serak'] },
+            { key: 'sakit_tenggorokan', label: 'Sakit Tenggorokan', cat: 'pernapasan', question: 'sakit tenggorokan atau nyeri saat menelan', keywords: ['tenggorokan', 'nyeri telan', 'sakit menelan', 'radang tenggorokan', 'serak'] },
             { key: 'sesak_napas', label: 'Sesak Napas', cat: 'pernapasan', question: 'sesak napas atau dada terasa berat saat bernapas', keywords: ['sesak', 'napas', 'nafas', 'engap', 'susah bernapas'] },
             { key: 'nyeri_otot', label: 'Nyeri Otot', cat: 'umum_kulit', question: 'nyeri otot, pegal-pegal, atau nyeri sendi', keywords: ['nyeri otot', 'pegal', 'linu', 'nyeri sendi', 'sendi', 'badan sakit', 'ngilu'] },
             { key: 'sakit_kepala', label: 'Sakit Kepala', cat: 'umum_kulit', question: 'sakit kepala atau pusing', keywords: ['sakit kepala', 'pusing', 'pening', 'nyeri kepala', 'migrain', 'cekot'] },
