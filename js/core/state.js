@@ -16,6 +16,9 @@
             NB_MODEL = trainNaiveBayes(TRAINING_DATASET);
             renderSymptomChips();
             resetConsultation();
+            if (typeof LoadingScreen !== 'undefined') {
+                LoadingScreen.finishSequence();
+            }
         };
 
         function getFeatureObj(key) { return SYMPTOM_FEATURES.find(f => f.key === key); }

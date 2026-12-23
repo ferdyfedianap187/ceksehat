@@ -15,6 +15,7 @@ ceksehat/
 │   ├── live-dashboard.css      # Panel analisis live (kolom kanan)
 │   ├── result-card.css         # Kartu hasil di dalam chat
 │   ├── dataset-modal.css       # Modal dataset latih (48 data)
+│   ├── loading-screen.css      # Overlay loading screen awal
 │   └── responsive-print.css    # Responsif mobile & mode cetak PDF
 └── js/
     ├── data/
@@ -29,6 +30,7 @@ ceksehat/
         ├── symptom-chips.js    # Chip gejala & toggle live
         ├── live-dashboard.js   # Update panel analisis live
         ├── result-card.js      # Render hasil akhir & audit perhitungan
+        ├── loading-screen.js   # Kontrol animasi & penutupan loading screen
         └── chat-helpers.js     # Helper pesan chat
 ```
 

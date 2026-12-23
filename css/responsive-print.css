@@ -33,7 +33,7 @@
 
         @media print {
             body { background-color: #FFFFFF; }
-            .header, .chat-dock, .side-dashboard, .result-actions, .panel-header, .modal-backdrop {
+            .header, .chat-dock, .side-dashboard, .result-actions, .panel-header, .modal-backdrop, .loading-screen {
                 display: none !important;
             }
             .dashboard-layout {
