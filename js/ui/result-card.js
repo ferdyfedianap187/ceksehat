@@ -22,16 +22,16 @@
             const info = DISEASE_INFO[top.diagnosis];
             const uClass = info.urgency === 'Tinggi' ? 'high' : (info.urgency === 'Sedang' ? 'medium' : 'low');
 
-            // 1) Kontribusi gejala terkonfirmasi (likelihood terbesar pada kelas pemenang)
+            // 1) Kontribusi gejala terkonfirmasi (paling mendukung indikasi utama)
             const topPositiveFactors = top.details
                 .filter(d => d.value === 1)
                 .sort((a, b) => b.likelihood - a.likelihood)
-                .map(d => `<li><span style="color:var(--primary);font-weight:700;">+</span><span><strong>${d.label}</strong> sangat mendukung indikasi ${top.diagnosis} (${d.countInClass} dari ${d.classTotal} kasus di dataset).</span></li>`);
+                .map(d => `<li><span style="color:var(--primary);font-weight:700;">+</span><span><strong>${d.label}</strong> merupakan gejala yang sering muncul pada ${top.diagnosis}.</span></li>`);
 
-            // 2) Gejala yang disangkal pengguna (membantu menyingkirkan kandidat lain)
+            // 2) Gejala yang disangkal pengguna (membantu membedakan dari kondisi lain)
             const deniedFactors = top.details
                 .filter(d => d.value === 0)
-                .map(d => `<li><span style="color:var(--text-muted);font-weight:700;">−</span><span>Tidak adanya <strong>${d.label}</strong> menurunkan kemungkinan penyakit lain yang identik dengan gejala tersebut.</span></li>`);
+                .map(d => `<li><span style="color:var(--text-muted);font-weight:700;">−</span><span>Tidak adanya <strong>${d.label}</strong> membantu membedakan kondisi ini dari keluhan lain yang mirip.</span></li>`);
 
             const whyList = [...topPositiveFactors, ...deniedFactors].join('') || `<li>Gejala yang dimasukkan masih minimal.</li>`;
 
@@ -60,8 +60,6 @@
                 `;
             }).join('');
 
-            const accId = 'acc-' + Date.now();
-            const likelihoodTerms = top.details.map(d => d.likelihood.toFixed(4)).join(' × ');
             const showClinicBtn = info.urgency === 'Sedang' || info.urgency === 'Tinggi';
 
             const html = `
@@ -76,7 +74,7 @@
                         <p class="result-desc">${info.description}</p>
                         <div class="result-meter">
                             <div class="result-meter-top">
-                                <span>Probabilitas Posterior Naive Bayes</span>
+                                <span>Tingkat Kecocokan</span>
                                 <strong>${top.percentage.toFixed(1)}%</strong>
                             </div>
                             <div class="bar-track" style="height: 9px;">
@@ -137,51 +135,8 @@
                             <button type="button" class="btn btn-secondary" onclick="resetConsultation()">Mulai Konsultasi Baru</button>
                         </div>
 
-                        <!-- Accordion Audit Perhitungan Naive Bayes -->
-                        <div class="accordion">
-                            <button type="button" class="accordion-btn" onclick="toggleAccordion('${accId}')">
-                                <span>Audit Perhitungan Naive Bayes (Laplace Smoothing &alpha; = 1)</span>
-                                <span id="arr-${accId}">&#9662;</span>
-                            </button>
-                            <div id="${accId}" class="accordion-body hidden">
-                                <p>Prior kelas <strong>${top.diagnosis}</strong>: <code>P(C) = ${top.classCount}/${top.totalSamples} = ${top.prior.toFixed(4)}</code></p>
-                                <div style="overflow-x: auto;">
-                                    <table class="nb-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Gejala (X_i)</th>
-                                                <th>Nilai</th>
-                                                <th>Frekuensi Kelas</th>
-                                                <th>Rumus Laplace</th>
-                                                <th>Likelihood</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            ${top.details.map(d => {
-                                                const freq = d.value === 1 ? d.countInClass : (d.classTotal - d.countInClass);
-                                                return `<tr>
-                                                    <td><strong>${d.label}</strong></td>
-                                                    <td>${d.value}</td>
-                                                    <td>${freq} / ${d.classTotal}</td>
-                                                    <td>(${freq} + 1) / (${d.classTotal} + 2)</td>
-                                                    <td><strong>${d.likelihood.toFixed(4)}</strong></td>
-                                                </tr>`;
-                                            }).join('')}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="formula-log">
-                                    <div>Skor(${top.diagnosis}) = ${top.prior.toFixed(4)} × ${likelihoodTerms}</div>
-                                    <div>Skor Mentah = ${top.score.toExponential(6)}</div>
-                                    <div style="color:#5EEAD4;margin-top:4px;border-top:1px solid #334155;padding-top:4px;">
-                                        Posterior P(${top.diagnosis} | X) = ${top.percentage.toFixed(1)}%
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
                         <p style="font-size:11.8px;color:var(--text-muted);">
-                            <strong>Disclaimer Medis:</strong> Hasil ini merupakan prediksi awal berbasis algoritma Naive Bayes dari 48 dataset latih untuk tujuan edukasi/akademik dan bukan pengganti diagnosis dokter.
+                            <strong>Catatan:</strong> Hasil ini adalah skrining awal otomatis untuk informasi, bukan pengganti diagnosis dokter. Jika gejala berat atau berlanjut, segera periksa ke tenaga kesehatan.
                         </p>
                     </div>
                 </div>

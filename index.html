@@ -15,7 +15,6 @@
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/live-dashboard.css">
     <link rel="stylesheet" href="css/result-card.css">
-    <link rel="stylesheet" href="css/dataset-modal.css">
     <link rel="stylesheet" href="css/loading-screen.css">
     <link rel="stylesheet" href="css/responsive-print.css">
 </head>
@@ -90,7 +89,7 @@
                         <span class="status-dot"></span>
                         <span>Asisten Skrining CekSehat</span>
                     </div>
-                    <span class="panel-meta">Naive Bayes &bull; 100% Offline</span>
+                    <span class="panel-meta">Skrining Awal &bull; Siap Membantu</span>
                 </div>
 
                 <div id="chatMessages" class="chat-messages"></div>
@@ -101,7 +100,7 @@
                         <div class="chips-header">
                             <div class="cat-tabs" id="catTabs">
                                 <button type="button" class="cat-tab active"
-                                    onclick="selectChipCategory('ALL', this)">Semua (16)</button>
+                                    onclick="selectChipCategory('ALL', this)">Semua Gejala</button>
                                 <button type="button" class="cat-tab"
                                     onclick="selectChipCategory('pernapasan', this)">Pernapasan</button>
                                 <button type="button" class="cat-tab"
@@ -134,8 +133,7 @@
                     <div id="liveUrgencyCard" class="urgency-live">
                         <div>
                             <div class="urgency-live-title" id="liveUrgencyTitle">Belum ada data gejala</div>
-                            <div class="urgency-live-sub" id="liveUrgencySub">Masukkan gejala di kolom chat untuk
-                                memulai analisis real-time.</div>
+                            <div class="urgency-live-sub" id="liveUrgencySub">Ceritakan atau pilih gejala Anda di sebelah kiri untuk mulai mengecek.</div>
                         </div>
                         <span id="liveUrgencyPill" class="urgency-pill">Netral</span>
                     </div>
@@ -149,14 +147,14 @@
                     </div>
                     <div style="margin-bottom: 10px;">
                         <div style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
-                            Terkonfirmasi Dialami (Ya = 1)</div>
+                            Gejala yang Dialami</div>
                         <div id="positivePills" class="pills-wrap">
                             <span class="empty-state">Belum ada gejala dipilih.</span>
                         </div>
                     </div>
                     <div>
                         <div style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
-                            Tidak Dialami (Tidak = 0)</div>
+                            Gejala yang Tidak Dialami</div>
                         <div id="negativePills" class="pills-wrap">
                             <span class="empty-state">Belum ada gejala disangkal.</span>
                         </div>
@@ -166,7 +164,7 @@
                 <!-- b) Perbandingan Probabilitas Real-Time -->
                 <div class="dash-card">
                     <div class="dash-card-header">
-                        <div class="dash-card-title">Perbandingan Probabilitas Real-Time</div>
+                        <div class="dash-card-title">Kemungkinan Sementara</div>
                         <span class="dash-badge">5 Teratas</span>
                     </div>
                     <div id="liveProbChart" class="prob-list"></div>

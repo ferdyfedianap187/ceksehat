@@ -42,7 +42,7 @@
 
             addSystemMessage(
                 `<p><strong>Halo! Selamat datang di CekSehat.</strong></p>
-                 <p style="margin-top: 5px; color: var(--text-secondary);">Ceritakan keluhan yang Anda rasakan (misalnya: <em>"saya demam, batuk, tapi tidak flu"</em>) atau klik langsung tombol gejala di bawah. Panel di sebelah kanan akan langsung memperbarui analisis secara real-time.</p>`
+                 <p style="margin-top: 5px; color: var(--text-secondary);">Ceritakan keluhan yang Anda rasakan (misalnya: <em>"saya demam, batuk, tapi tidak flu"</em>) atau klik langsung tombol gejala di bawah. Ringkasan dan kemungkinan sementara akan langsung muncul di sebelah kanan.</p>`
             );
         }
 

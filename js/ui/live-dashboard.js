@@ -5,7 +5,7 @@
             const totalActive = state.confirmedSymptoms.size + state.deniedSymptoms.size;
             document.getElementById('symptomCountBadge').textContent = state.confirmedSymptoms.size + ' Gejala';
 
-            const phaseMap = { INITIAL: 'Menunggu Gejala', FOLLOW_UP: 'Tanya Jawab Aktif', FINISHED: 'Analisis Selesai' };
+            const phaseMap = { INITIAL: 'Menunggu Gejala', FOLLOW_UP: 'Pertanyaan Lanjutan', FINISHED: 'Selesai' };
             document.getElementById('phaseBadge').textContent = phaseMap[state.phase];
 
             // Positive pills
@@ -55,7 +55,7 @@
             urgCard.className = 'urgency-live';
             if (totalActive === 0) {
                 urgTitle.textContent = 'Belum ada data gejala';
-                urgSub.textContent = 'Masukkan gejala di kolom chat untuk memulai analisis real-time.';
+                urgSub.textContent = 'Ceritakan atau pilih gejala Anda di sebelah kiri untuk mulai mengecek.';
                 urgPill.textContent = 'Netral';
             } else {
                 const top = results[0];

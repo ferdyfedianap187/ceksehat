@@ -57,7 +57,7 @@
 
             if (state.confirmedSymptoms.size === 0) {
                 setTimeout(() => {
-                    addSystemMessage(`<p>Mohon maaf, keluhan tersebut belum cocok dengan 16 fitur gejala kami. Silakan ketik kata kunci seperti <strong>demam, batuk, pilek, sesak napas, nyeri ulu hati, diare, bintik merah</strong>, atau klik tombol gejala di bawah.</p>`);
+                    addSystemMessage(`<p>Mohon maaf, keluhan tersebut belum saya kenali. Coba sebutkan gejala seperti <strong>demam, batuk, pilek, sesak napas, nyeri ulu hati, diare, bintik merah</strong>, atau pilih dari tombol di bawah.</p>`);
                 }, 220);
                 return;
             }
@@ -68,7 +68,7 @@
             updateLiveDashboard();
 
             setTimeout(() => {
-                addSystemMessage(`<p>Baik, gejala Anda sudah saya catat dan panel <strong>Analisis Real-Time</strong> di sebelah kanan telah diperbarui. Saya akan mengajukan maksimal 3 pertanyaan singkat untuk memperjelas hasil.</p>`);
+                addSystemMessage(`<p>Baik, gejala Anda sudah saya catat. Saya akan mengajukan maksimal 3 pertanyaan singkat supaya hasilnya lebih tepat.</p>`);
                 setTimeout(askNextFollowUp, 280);
             }, 220);
         }
