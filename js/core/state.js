@@ -27,6 +27,13 @@
             return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
+        function isPredictionUncertain(results, totalActive) {
+            if (totalActive < 2 || !results || results.length === 0) return true;
+            const top = results[0].percentage;
+            const second = results.length > 1 ? results[1].percentage : 0;
+            return top < 30 || top - second < 5;
+        }
+
         function resetConsultation() {
             state.confirmedSymptoms.clear();
             state.deniedSymptoms.clear();

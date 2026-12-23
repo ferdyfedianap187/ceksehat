@@ -36,7 +36,6 @@
                  <div id="${groupId}" class="followup-actions">
                      <button type="button" class="btn btn-primary" onclick="answerFollowUp('${key}', true, '${groupId}')">Ya</button>
                      <button type="button" class="btn btn-secondary" onclick="answerFollowUp('${key}', false, '${groupId}')">Tidak</button>
-                     <button type="button" class="btn btn-outline-danger" onclick="skipToResult('${groupId}')">Langsung Analisis</button>
                  </div>`
             );
         }
@@ -54,12 +53,6 @@
             updateLiveDashboard();
             buildFollowUpQueue();
             setTimeout(askNextFollowUp, 260);
-        }
-
-        function skipToResult(groupId) {
-            disableGroup(groupId);
-            addUserMessage(`<p>Langsung tampilkan hasil analisis sekarang.</p>`);
-            setTimeout(executeFinalPrediction, 250);
         }
 
         function disableGroup(id) {

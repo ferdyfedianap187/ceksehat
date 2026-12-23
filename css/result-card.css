@@ -48,6 +48,22 @@
             border-radius: 999px;
         }
 
+        .uncertain-badge {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            background: var(--bg-card);
+        }
+
+        .uncertain-candidates {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
         .result-eyebrow {
             font-size: 12px;
             font-weight: 600;

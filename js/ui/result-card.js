@@ -17,6 +17,11 @@
         }
 
         function renderResultCard(results) {
+            const totalActive = state.confirmedSymptoms.size + state.deniedSymptoms.size;
+            if (isPredictionUncertain(results, totalActive)) {
+                renderUncertainResultCard(results);
+                return;
+            }
             const top = results[0];
             const alts = results.slice(1, 3);
             const info = DISEASE_INFO[top.diagnosis];
@@ -146,6 +151,41 @@
             const row = document.createElement('div');
             row.className = 'msg-row result-row';
             row.innerHTML = html;
+            chat.appendChild(row);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function renderUncertainResultCard(results) {
+            const candidates = results.slice(0, 3).map(result => `
+                <div class="diff-card">
+                    <div class="diff-card-top"><span>${result.diagnosis}</span><span>${result.percentage.toFixed(1)}%</span></div>
+                </div>
+            `).join('');
+            const html = `
+                <div class="result-card">
+                    <div class="result-top">
+                        <div class="result-badges"><span class="uncertain-badge">Belum Cukup Data</span></div>
+                        <div class="result-eyebrow">Hasil Skrining Awal</div>
+                        <h3 class="result-disease">Belum Bisa Dikerucutkan</h3>
+                        <p class="result-desc">Keluhan yang Anda sebutkan masih mirip dengan beberapa kondisi sekaligus.</p>
+                    </div>
+                    <div class="result-body">
+                        <div>
+                            <div class="block-title">3 kemungkinan terdekat</div>
+                            <div class="uncertain-candidates">${candidates}</div>
+                        </div>
+                        <p class="result-desc">Periksa ke tenaga kesehatan bila keluhan mengganggu atau memberat, atau mulai ulang dengan menambahkan gejala lain yang dirasakan.</p>
+                        <div class="result-actions">
+                            <button type="button" class="btn btn-secondary" onclick="resetConsultation()">Mulai Konsultasi Baru</button>
+                            <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak / Simpan Ringkasan (PDF)</button>
+                        </div>
+                        <p style="font-size:11.8px;color:var(--text-muted);"><strong>Catatan:</strong> Hasil ini adalah skrining awal otomatis untuk informasi, bukan pengganti diagnosis tenaga kesehatan.</p>
+                    </div>
+                </div>`;
+            const row = document.createElement('div');
+            row.className = 'msg-row result-row';
+            row.innerHTML = html;
+            const chat = document.getElementById('chatMessages');
             chat.appendChild(row);
             chat.scrollTop = chat.scrollHeight;
         }

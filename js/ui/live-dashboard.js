@@ -59,17 +59,23 @@
                 urgPill.textContent = 'Netral';
             } else {
                 const top = results[0];
-                const info = DISEASE_INFO[top.diagnosis];
-                const u = info.urgency;
-                if (u === 'Tinggi') urgCard.classList.add('high');
-                else if (u === 'Sedang') urgCard.classList.add('medium');
-                else urgCard.classList.add('low');
+                if (isPredictionUncertain(results, totalActive)) {
+                    urgTitle.textContent = 'Butuh Gejala Tambahan';
+                    urgSub.textContent = 'Keluhan masih terlalu umum. Ceritakan atau jawab pertanyaan agar hasilnya lebih jelas.';
+                    urgPill.textContent = 'Belum Cukup';
+                } else {
+                    const info = DISEASE_INFO[top.diagnosis];
+                    const u = info.urgency;
+                    if (u === 'Tinggi') urgCard.classList.add('high');
+                    else if (u === 'Sedang') urgCard.classList.add('medium');
+                    else urgCard.classList.add('low');
 
-                urgTitle.textContent = `Mengarah ke ${top.diagnosis}`;
-                urgSub.textContent = u === 'Tinggi'
-                    ? 'Disarankan segera periksa ke dokter/IGD.'
-                    : (u === 'Sedang' ? 'Pantau gejala & konsultasikan bila berlanjut.' : 'Dapat ditangani mandiri dengan istirahat.');
-                urgPill.textContent = `Urgensi ${u}`;
+                    urgTitle.textContent = `Mengarah ke ${top.diagnosis}`;
+                    urgSub.textContent = u === 'Tinggi'
+                        ? 'Disarankan segera periksa ke dokter/IGD.'
+                        : (u === 'Sedang' ? 'Pantau gejala & konsultasikan bila berlanjut.' : 'Dapat ditangani mandiri dengan istirahat.');
+                    urgPill.textContent = `Urgensi ${u}`;
+                }
             }
         }
 
