@@ -1,12 +1,35 @@
-# CekSehat
+﻿# CekSehat
 
-CekSehat adalah aplikasi skrining awal untuk tugas Kecerdasan Buatan. Aplikasi berjalan di browser dan menggunakan Naive Bayes untuk membandingkan gejala dengan contoh data latihan.
+CekSehat adalah prototipe skrining awal untuk tugas Kecerdasan Buatan. Aplikasi berjalan di browser dan memakai Naive Bayes untuk membandingkan gejala dengan 48 contoh simulasi.
 
-**Data latihan berisi 48 contoh simulasi, bukan data pasien.** Persentase yang ditampilkan adalah kecocokan dengan contoh latihan, bukan peluang medis atau diagnosis.
+CekSehat bukan alat diagnosis. Contoh latihan bukan data pasien; skor hanya menunjukkan kecocokan pola dengan contoh simulasi, bukan peluang medis. Aplikasi tidak menentukan perawatan atau dosis obat.
 
 ## Menjalankan aplikasi
 
-Buka `index.html` di browser. Tidak perlu memasang paket tambahan. Koneksi internet hanya dipakai untuk memuat font; font pengganti tetap tersedia jika offline.
+Buka `index.html` di browser. Tidak perlu memasang paket atau menjalankan server. Koneksi internet hanya dipakai untuk font; font pengganti tersedia jika offline. Fitur skrining membutuhkan JavaScript aktif.
+
+## Menjalankan semua tes
+
+Pasang Node.js, lalu dari folder proyek jalankan:
+
+```powershell
+npm test
+```
+
+Perintah menjalankan semua `*.test.js` di `tests/` dan mengembalikan kode gagal jika sedikitnya satu tes gagal. Tidak ada dependensi npm tambahan.
+
+Daftar tes:
+
+- `tests/accessibility.test.js`: memeriksa label input, pengumuman chat, fokus keyboard, dan pesan tanpa JavaScript.
+- `tests/disease-ranking.test.js`: mengukur 24 contoh uji terpisah dan memastikan akurasi peringkat pertama tidak turun di bawah baseline 17/24 (70,8%). Baseline bukan klaim medis.
+- `tests/follow-up.test.js`: memeriksa penyimpanan jawaban, pencegahan antrean pertanyaan ganda, dan penghentian saat tanda bahaya.
+- `tests/leave-one-out.test.js`: evaluasi 48 baris dengan leave-one-out; tiap putaran memakai 47 baris untuk melatih dan satu baris untuk pengujian.
+- `tests/score-display.test.js`: memeriksa tampilan tanpa gejala, pembulatan angka, dan batas kapan hasil dianggap belum cukup jelas.
+- `tests/symptom-model-comparison.test.js`: membandingkan pembaca aturan aplikasi dengan model teks percobaan.
+- `tests/symptom-response-contract.test.js`: memeriksa format kontrak keluaran percobaan.
+- `tests/text-extraction.test.js`: memeriksa sinonim, negasi, tanda bahaya, konteks ambigu, dan 40 contoh teks uji.
+
+Data uji dan contoh latihan dibuat oleh tim proyek yang sama, sehingga angka evaluasi hanya berguna sebagai pemeriksaan konsistensi internal. Hasil leave-one-out terbaru tercatat pada `docs/planning/perencanaan7.md`.
 
 ## Struktur proyek
 
@@ -14,6 +37,7 @@ Buka `index.html` di browser. Tidak perlu memasang paket tambahan. Koneksi inter
 ceksehat/
 ├── index.html
 ├── favicon.svg
+├── package.json
 ├── css/
 │   ├── base.css
 │   ├── header.css
@@ -37,46 +61,54 @@ ceksehat/
 │       ├── loading-screen.js
 │       ├── result-card.js
 │       └── symptom-chips.js
+├── experiments/
+│   ├── symptom-response-contract.js
+│   └── symptom-text-model.js
 ├── tests/
+│   ├── data/
+│   │   ├── disease-ranking.csv
+│   │   └── symptom-examples.csv
+│   ├── accessibility.test.js
+│   ├── disease-ranking.test.js
+│   ├── follow-up.test.js
+│   ├── leave-one-out.test.js
+│   ├── run-all.js
+│   ├── score-display.test.js
+│   ├── symptom-model-comparison.test.js
+│   ├── symptom-response-contract.test.js
+│   ├── test-config.js
 │   └── text-extraction.test.js
-└── docs/
-    └── planning/
-        ├── perencanaan1.md
-        ├── perencanaan2.md
-        ├── perencanaan3.md
-        ├── perencanaan4.md
-        ├── perencanaan5.md
-        ├── perencanaan6.md
-        └── panduan-commit-push.md
+└── docs/planning/
+    ├── panduan-commit-push.md
+    ├── penerapan-dataset-indonesian-medical-ner.md
+    ├── perencanaan1.md ... perencanaan11.md
+    └── qa-manual.md
 ```
 
-Urutan pemuatan berkas JavaScript di `index.html` penting. Data dan fitur dimuat lebih dulu, lalu mesin dan alur aplikasi, kemudian komponen tampilan.
+Urutan `<script>` di `index.html` penting: fitur dan data dimuat sebelum mesin prediksi dan alur aplikasi.
 
-## Memeriksa pembacaan teks
+## Berkas eksperimen
 
-Jika Node.js sudah terpasang, jalankan pemeriksaan kasus teks dari PowerShell:
+`experiments/symptom-text-model.js` dan `experiments/symptom-response-contract.js` hanya dipakai oleh tes perbandingan/kontrak. Keduanya bukan bagian dari alur aplikasi utama. Tesnya tetap dijalankan oleh `npm test`.
 
-```powershell
-node tests/text-extraction.test.js
-```
+## Pemeriksaan manual browser
 
-Contoh kalimat simulasi dan labelnya disimpan di `tests/data/symptom-examples.csv`. Saat tes berjalan, ringkasan menunjukkan hasil pada kalimat uji yang dipisahkan dari contoh pengembangan.
-Percobaan Naive Bayes teks dapat dibandingkan dengan aturan pembaca gejala memakai `node tests/symptom-model-comparison.test.js`. Model itu belum dipakai aplikasi karena hasil uji simulasi dan penanganan penyangkalannya lebih buruk daripada aturan saat ini; rincian ada di [`docs/planning/perencanaan8.md`](docs/planning/perencanaan8.md).
-Perubahan tampilan skor dapat diperiksa dengan `node tests/score-display.test.js`; makna dan batas angkanya dijelaskan di [`docs/planning/perencanaan9.md`](docs/planning/perencanaan9.md).
-Kontrak jawaban terbatas untuk prototipe model gejala diperiksa dengan `node tests/symptom-response-contract.test.js`. Ini hanya memvalidasi struktur dan label; belum ada teks keluhan yang dikirim ke layanan luar.
-Alur pertanyaan lanjutan diperiksa dengan `node tests/follow-up.test.js`; pilihan “Tidak yakin” dan perlakuan tanda bahaya dijelaskan di [`docs/planning/perencanaan11.md`](docs/planning/perencanaan11.md).
-Untuk mengukur urutan tebakan kondisi pada contoh simulasi terpisah, jalankan `node tests/disease-ranking.test.js`. Batas dan hasil uji dicatat di [`docs/planning/perencanaan7.md`](docs/planning/perencanaan7.md).
-Variasi gejala dari dataset Indonesia yang diterapkan dan batas lisensinya dicatat di [`docs/planning/penerapan-dataset-indonesian-medical-ner.md`](docs/planning/penerapan-dataset-indonesian-medical-ner.md).
+Daftar pemeriksaan desktop, ponsel, keyboard, tanda bahaya, pertanyaan lanjutan, cetak, dan JavaScript mati ada di [`docs/planning/qa-manual.md`](docs/planning/qa-manual.md). Pemeriksaan browser manual perlu dilakukan di perangkat/browser yang ingin dipakai; tes otomatis tidak menggantikan pemeriksaan itu.
 
-## Dokumentasi perencanaan
+## Rencana pengembangan
 
-Dokumen perencanaan berada di `docs/planning/`. Rencana pengembangan data dan skrining terbaru ada di [`docs/planning/perencanaan5.md`](docs/planning/perencanaan5.md).
-Rencana perbaikan pembacaan keluhan ada di [`docs/planning/perencanaan6.md`](docs/planning/perencanaan6.md).
-Lima rencana pengembangan AI berikutnya:
+Semua dokumen rencana ada di `docs/planning/`:
 
-- [Perencanaan 7: Menguji hasil tebakan penyakit](docs/planning/perencanaan7.md)
-- [Perencanaan 8: Memakai contoh kalimat untuk melatih pembaca gejala](docs/planning/perencanaan8.md)
-- [Perencanaan 9: Menjelaskan angka persentase dengan jujur](docs/planning/perencanaan9.md)
-- [Perencanaan 10: Memahami kalimat pengguna dengan lebih luas](docs/planning/perencanaan10.md)
-- [Perencanaan 11: Membuat pertanyaan lanjutan lebih membantu](docs/planning/perencanaan11.md)
-Panduan menyimpan perubahan ke GitHub ada di [`docs/planning/panduan-commit-push.md`](docs/planning/panduan-commit-push.md).
+- [Perencanaan 1](docs/planning/perencanaan1.md)
+- [Perencanaan 2](docs/planning/perencanaan2.md)
+- [Perencanaan 3](docs/planning/perencanaan3.md)
+- [Perencanaan 4](docs/planning/perencanaan4.md)
+- [Perencanaan 5: sumber dan kualitas data](docs/planning/perencanaan5.md)
+- [Perencanaan 6: pembacaan teks keluhan](docs/planning/perencanaan6.md)
+- [Perencanaan 7: evaluasi dan hasil skrining](docs/planning/perencanaan7.md)
+- [Perencanaan 8: model teks percobaan](docs/planning/perencanaan8.md)
+- [Perencanaan 9: penjelasan skor](docs/planning/perencanaan9.md)
+- [Perencanaan 10: pemahaman input](docs/planning/perencanaan10.md)
+- [Perencanaan 11: pertanyaan lanjutan](docs/planning/perencanaan11.md)
+- [Panduan commit dan push](docs/planning/panduan-commit-push.md)
+- [Catatan penerapan dataset](docs/planning/penerapan-dataset-indonesian-medical-ner.md)

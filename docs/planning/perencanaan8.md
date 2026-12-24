@@ -1,4 +1,4 @@
-# Perencanaan 8: Memakai Contoh Kalimat untuk Melatih Pembaca Gejala
+﻿# Perencanaan 8: Memakai Contoh Kalimat untuk Melatih Pembaca Gejala
 
 ## Tujuan
 
@@ -12,7 +12,7 @@ Sebelum evaluasi, kalimat uji diperiksa terhadap kalimat latihan. Kemiripan dihi
 
 ## Model Percobaan
 
-`js/core/symptom-text-model.js` berisi Naive Bayes teks sederhana. Untuk tiap gejala, model membandingkan tiga label: gejala dialami, gejala disangkal, atau tidak ada label untuk gejala tersebut. Model belajar dari kata-kata di 179 contoh latihan dan mengembalikan daftar gejala positif dan negatif.
+`experiments/symptom-text-model.js` berisi Naive Bayes teks sederhana. Untuk tiap gejala, model membandingkan tiga label: gejala dialami, gejala disangkal, atau tidak ada label untuk gejala tersebut. Model belajar dari kata-kata di 179 contoh latihan dan mengembalikan daftar gejala positif dan negatif.
 
 Model ini belum dipasang sebagai pembaca utama di halaman aplikasi. Berkas itu digunakan sebagai percobaan yang bisa dijalankan di Node.js. Tanda bahaya tetap diperiksa oleh aturan keselamatan yang terpisah di `js/core/text-extraction.js`.
 
@@ -61,10 +61,11 @@ Penyebab utamanya adalah data latihan yang sedikit dan kata-kata yang jarang mun
 ## Berkas Terkait
 
 - `tests/data/symptom-examples.csv`: kalimat simulasi latihan dan uji.
-- `js/core/symptom-text-model.js`: model percobaan.
+- `experiments/symptom-text-model.js`: model percobaan.
 - `tests/symptom-model-comparison.test.js`: pembandingan model dan aturan lama.
 - `js/core/text-extraction.js`: pembaca yang tetap dipakai aplikasi serta pemeriksaan tanda bahaya.
 
 ## Batas dan Langkah Selanjutnya
 
 Model percobaan belum layak menggantikan aturan lama. Untuk mengujinya lagi, perlu lebih banyak contoh beragam yang diberi label dengan teliti, terutama kalimat penyangkalan dan kalimat tanpa gejala. Hindari menyalin kalimat pribadi yang memuat informasi kesehatan. Sebelum hasilnya dipakai sebagai evaluasi formal, mintalah pembimbing memeriksa label simulasi.
+

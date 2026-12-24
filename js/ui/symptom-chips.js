@@ -27,7 +27,7 @@
                 btn.type = 'button';
                 btn.className = 'chip-btn' + (state.confirmedSymptoms.has(f.key) ? ' selected' : '');
                 btn.textContent = f.label;
-                btn.onclick = () => toggleSymptomLive(f.key);
+                btn.addEventListener('click', () => toggleSymptomLive(f.key));
                 container.appendChild(btn);
             });
 
@@ -42,7 +42,7 @@
                 btn.type = 'button';
                 btn.className = 'chip-btn safety-chip';
                 btn.textContent = item.label;
-                btn.onclick = () => activateSafetyAlerts([getSafetyAlertById(item.id)]);
+                btn.addEventListener('click', () => activateSafetyAlerts([getSafetyAlertById(item.id)]));
                 safetyContainer.appendChild(btn);
             });
         }

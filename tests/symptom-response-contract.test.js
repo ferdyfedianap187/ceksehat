@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const SymptomResponseContract = require('../js/core/symptom-response-contract');
+const SymptomResponseContract = require('../experiments/symptom-response-contract');
 
 const allowed = ['demam', 'batuk', 'flu', 'sesak_napas'];
 const validate = response => SymptomResponseContract.validateSymptomResponse(response, allowed);

@@ -129,6 +129,15 @@ test('peringatan mencakup contoh tanda bahaya yang dilaporkan', () => {
     assert.deepEqual(readSymptoms('saya pingsan').positive, []);
 });
 
+test('peringatan mengenali variasi napas, pikiran bunuh diri, BAB hitam, dan kejang-kejang', () => {
+    for (const phrase of ['sulit napas', 'sulit nafas', 'dada sesak']) assert.deepEqual(readAlertIds(phrase), ['breathing_difficulty']);
+    for (const phrase of ['pengin mati', 'pengen mati', 'mau mati', 'ingin mati', 'bunuh diri']) assert.deepEqual(readAlertIds(phrase), ['self_harm']);
+    for (const phrase of ['BAB hitam', 'tinja hitam', 'tinja seperti aspal', 'kejang-kejang']) {
+        assert.deepEqual(readAlertIds(phrase), [phrase.toLowerCase().includes('kejang') ? 'seizure' : 'bleeding']);
+    }
+    assert.deepEqual(readAlertIds('tidak ada sesak napas'), []);
+});
+
 test('penyangkalan lokal tidak mematikan tanda bahaya lain dalam kalimat', () => {
     assert.deepEqual(readAlertIds('saya tidak sesak, tetapi nyeri dada'), ['chest_pain']);
     assert.deepEqual(readAlertIds('saya tidak ingin bunuh diri'), []);
@@ -229,6 +238,34 @@ test('tidak mengira gejala tidak ada hanya karena keluhannya ringan', () => {
         positive: ['batuk'],
         negative: []
     });
+});
+
+test('negasi tingkat keparahan tetap mencatat gejala yang dialami', () => {
+    for (const phrase of ['demam tidak tinggi', 'demam tidak terlalu tinggi', 'sakit kepala tidak terlalu parah']) {
+        assert.ok(readSymptoms(phrase).positive.length > 0, phrase);
+        assert.equal(readSymptoms(phrase).negative.length, 0, phrase);
+    }
+});
+
+test('kata umum dan pusing tanpa konteks tidak memicu gejala', () => {
+    for (const phrase of ['makanan terasa hambar', 'lemah lembut', 'ruangan terasa sesak', 'saya pusing melihat jalan berputar']) {
+        assert.deepEqual(readSymptoms(phrase), { positive: [], negative: [] }, phrase);
+    }
+});
+
+test('kasus regresi pengulangan kata, negasi, dan keluhan berlanjut', () => {
+    assert.deepEqual(readSymptoms('batuk-batuk dari pagi'), { positive: ['batuk'], negative: [] });
+    assert.deepEqual(readSymptoms('mencret-mencret'), { positive: ['diare'], negative: [] });
+    assert.deepEqual(readSymptoms('saya tidak batuk dan tidak demam'), { positive: [], negative: ['batuk', 'demam'] });
+    assert.deepEqual(readSymptoms('tidak demam tapi pilek'), { positive: ['flu'], negative: ['demam'] });
+    assert.deepEqual(readSymptoms('flu tidak kunjung sembuh'), { positive: ['flu'], negative: [] });
+});
+
+test('konteks kelompok rentan dikenali tanpa mengubah daftar gejala', () => {
+    for (const phrase of ['anak saya umur 3 tahun', 'anak saya di bawah lima tahun', 'balita', 'lansia', 'ibu sedang hamil']) {
+        assert.equal(context.hasVulnerableContext(phrase), true, phrase);
+    }
+    assert.equal(context.hasVulnerableContext('saya umur 30 tahun'), false);
 });
 
 test('lama dan perubahan keluhan tidak berubah menjadi gejala tambahan', () => {

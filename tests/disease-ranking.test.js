@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { minimumTop1Accuracy } = require('./test-config');
 
 const root = path.resolve(__dirname, '..');
 const context = vm.createContext({});
@@ -70,3 +71,5 @@ for (const row of results) {
 }
 
 assert.equal(results.length, 24);
+assert.ok(top1 / rows.length >= minimumTop1Accuracy,
+    `akurasi peringkat pertama ${(100 * top1 / rows.length).toFixed(1)}% di bawah baseline ${(100 * minimumTop1Accuracy).toFixed(1)}%`);

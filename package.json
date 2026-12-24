@@ -1,0 +1,9 @@
+{
+  "name": "ceksehat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prototipe skrining gejala berbasis browser dengan data simulasi",
+  "scripts": {
+    "test": "node tests/run-all.js"
+  }
+}

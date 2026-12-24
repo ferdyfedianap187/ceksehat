@@ -33,7 +33,7 @@
             {
                 id: 'bleeding',
                 keywords: [
-                    'bab berdarah', 'berak darah', 'darah pada bab', 'darah di bab',
+                    'bab berdarah', 'berak darah', 'darah pada bab', 'darah di bab', 'bab hitam', 'tinja hitam', 'tinja seperti aspal', 'feses hitam', 'berak hitam',
                     'berak ada darah', 'bab ada darah', 'darah pada berak', 'darah di berak', 'darahnya',
                     'darah pada tinja', 'darah di tinja', 'tinja berdarah', 'feses berdarah',
                     'gusi berdarah', 'darah dari gusi', 'mimisan', 'hidung berdarah',
@@ -46,7 +46,7 @@
             {
                 id: 'breathing_difficulty',
                 keywords: [
-                    'sesak napas', 'sesak nafas', 'susah bernapas', 'sulit bernapas',
+                    'sesak napas', 'sesak nafas', 'sulit napas', 'sulit nafas', 'susah bernapas', 'sulit bernapas', 'dada sesak',
                     'susah bernafas', 'sulit bernafas', 'susah napas', 'susah nafas',
                     'tidak bisa bernapas', 'tidak bisa bernafas', 'tidak bisa napas', 'tidak bisa nafas',
                     'tidak bernapas', 'tidak bernafas',
@@ -67,7 +67,7 @@
             },
             {
                 id: 'seizure',
-                keywords: ['kejang', 'kejang kejang'],
+                keywords: ['kejang', 'kejang kejang', 'kejang kejang kejang'],
                 message: 'Anda menyebut kejang. Jika kejang sedang berlangsung, ini kejadian pertama, orang sulit bernapas, atau belum pulih, segera hubungi PSC 119 atau pergi ke IGD.'
             },
             {
@@ -78,9 +78,9 @@
             {
                 id: 'self_harm',
                 keywords: [
-                    'ingin bunuh diri', 'mau bunuh diri', 'pengen bunuh diri', 'kepikiran bunuh diri',
+                    'bunuh diri', 'ingin bunuh diri', 'mau bunuh diri', 'pengen bunuh diri', 'pengin bunuh diri', 'kepikiran bunuh diri',
                     'berpikir bunuh diri', 'ingin mengakhiri hidup', 'mau mengakhiri hidup',
-                    'ingin mati', 'ingin menyakiti diri', 'mau menyakiti diri', 'melukai diri sendiri'
+                    'ingin mati', 'mau mati', 'pengen mati', 'pengin mati', 'mau mengakhiri hidup', 'pengen mengakhiri hidup', 'pengin mengakhiri hidup', 'ingin menyakiti diri', 'mau menyakiti diri', 'melukai diri sendiri'
                 ],
                 message: 'Saya ikut prihatin Anda sedang menghadapi ini. Jika Anda merasa mungkin melukai diri sekarang atau sudah melukai diri, jangan sendirian: hubungi orang tepercaya untuk menemani dan cari pertolongan di IGD. Di Indonesia, dukungan psikologis awal tersedia melalui Healing119.id atau 119 ekstensi 8.'
             }
@@ -217,7 +217,7 @@
             // Penyangkalan setelah gejala: "batuk nggak" atau
             // "batuk saya tidak ada". Penghubung panjang memutus cakupan.
             const scopeFillers = new Set(['saya', 'aku', 'juga', 'sama', 'kok', 'sih', 'aja', 'pun', 'sekali']);
-            const severityWords = new Set(['parah', 'berat', 'sering', 'terus', 'keras', 'banyak', 'berdahak', 'kering', 'sedikit']);
+            const severityWords = new Set(['parah', 'berat', 'tinggi', 'terlalu', 'sering', 'terus', 'keras', 'banyak', 'berdahak', 'kering', 'sedikit', 'banget', 'sekali', 'sangat']);
             const ongoingWords = new Set(['turun', 'hilang', 'sembuh', 'reda', 'berhenti', 'membaik']);
             for (let i = matchEnd + 1; i < tokens.length && i <= matchEnd + 4; i++) {
                 if (!NEGATION_WORDS.has(tokens[i])) {
@@ -227,7 +227,7 @@
                 }
 
                 // "batuk tidak parah" masih berarti ada batuk, hanya tidak berat.
-                if (tokens[i + 1] && severityWords.has(tokens[i + 1])) return false;
+                if (tokens[i + 1] && (severityWords.has(tokens[i + 1]) || (tokens[i + 1] === 'terlalu' && severityWords.has(tokens[i + 2])))) return false;
                 // "demam tidak kunjung turun" berarti gejalanya masih berlangsung.
                 if ((tokens[i] === 'belum' || tokens[i] === 'tidak' || tokens[i] === 'nggak' || tokens[i] === 'gak')
                     && (ongoingWords.has(tokens[i + 1])
@@ -303,7 +303,7 @@
                         }
                         if (negationIndex === -1) return true;
                         const bridge = tokens.slice(negationIndex + 1, matchIndex);
-                        const bridgeWords = new Set(['saya', 'aku', 'kami', 'kita', 'anda', 'yang', 'ada', 'mengalami', 'merasakan', 'merasa', 'sedang', 'ingin', 'mau', 'pengen']);
+                        const bridgeWords = new Set(['saya', 'aku', 'kami', 'kita', 'anda', 'yang', 'ada', 'mengalami', 'merasakan', 'merasa', 'sedang', 'ingin', 'mau', 'pengen', 'pengin']);
                         return !bridge.every(token => bridgeWords.has(token));
                     });
 
@@ -325,6 +325,12 @@
             return alerts.filter(Boolean);
         }
 
+        function hasVulnerableContext(text) {
+            const value = text || '';
+            return /\banak\b.{0,32}\b(?:di bawah 5|di bawah lima|balita|[0-4]\s*(?:tahun|th))\b/i.test(value)
+                || /\b(?:balita|bayi|lansia|orang tua|hamil|kehamilan|mengandung)\b/i.test(value);
+        }
+
         function extractSymptomsWithNegation(text) {
             const positives = new Set();
             const negatives = new Set();
@@ -341,6 +347,11 @@
                     for (let i = 0; i < f.keywords.length; i++) {
                         const matchIdx = findKeywordIndexInTokens(tokens, f.keywords[i]);
                         if (matchIdx !== -1) {
+                            const keyword = f.keywords[i].toLowerCase();
+                            if (f.key === 'sesak_napas' && keyword === 'sesak'
+                                && !tokens.some(token => ['napas', 'nafas'].includes(token) || NEGATION_WORDS.has(token))) continue;
+                            if (f.key === 'sakit_kepala' && ['pusing', 'pening', 'mumet', 'puyeng'].includes(keyword)
+                                && tokens.some(token => ['berputar', 'muter', 'vertigo', 'keseimbangan'].includes(token))) continue;
                             const isNegated = isSymptomNegated(tokens, matchIdx, f.keywords[i]);
                             if (isNegated) {
                                 negatives.add(f.key);
@@ -367,6 +378,10 @@
         function handleUserSubmit(event) {
             event.preventDefault();
             if (state.phase === 'FINISHED') return;
+            if (state.phase === 'FOLLOW_UP') {
+                addSystemMessage('<p>Silakan jawab pertanyaan lanjutan yang sedang tampil dengan tombol Ya, Tidak, atau Tidak yakin. Setelah itu, Anda bisa menambahkan keluhan lain.</p>');
+                return;
+            }
 
             const input = document.getElementById('userInput');
             const raw = input.value.trim();
@@ -375,6 +390,13 @@
 
             const { positives, negatives } = extractSymptomsWithNegation(raw);
             const safetyAlerts = extractSafetyAlerts(raw);
+            if (hasVulnerableContext(raw)) state.vulnerableContext = true;
+            if (safetyAlerts.length > 0) {
+                addUserMessage(raw ? `<p>${escapeHtml(raw)}</p>` : '<p>Saya memilih tanda bahaya.</p>');
+                input.value = '';
+                activateSafetyAlerts(safetyAlerts);
+                return;
+            }
             positives.forEach(k => { state.confirmedSymptoms.add(k); state.deniedSymptoms.delete(k); state.uncertainSymptoms.delete(k); });
             negatives.forEach(k => { state.deniedSymptoms.add(k); state.confirmedSymptoms.delete(k); state.uncertainSymptoms.delete(k); });
 

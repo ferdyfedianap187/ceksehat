@@ -12,10 +12,10 @@
                 <div class="prob-row ${index === 0 ? 'top-rank' : ''}">
                     <div class="prob-row-top">
                         <span class="prob-name">${result.diagnosis}</span>
-                        <span class="prob-val">${result.percentage.toFixed(1)}%</span>
+                    <span class="prob-val">${Math.round(result.percentage)}%</span>
                     </div>
                     <div class="bar-track">
-                        <div class="bar-fill" style="width: ${Math.max(2, result.percentage)}%;"></div>
+                        <div class="bar-fill" style="width: ${Math.max(2, Math.round(result.percentage))}%;"></div>
                     </div>
                 </div>
             `).join('');
@@ -35,10 +35,11 @@
                 ? Array.from(state.confirmedSymptoms).map(k => `
                     <span class="active-pill">
                         <span>${getFeatureLabel(k)}</span>
-                        ${state.phase !== 'FINISHED' ? `<button type="button" title="Hapus" onclick="removeSymptomPill('${k}', true)">&times;</button>` : ''}
+                        ${state.phase !== 'FINISHED' ? `<button type="button" title="Hapus gejala ${getFeatureLabel(k)}" data-remove-key="${k}" data-positive="true">&times;</button>` : ''}
                     </span>
                 `).join('')
                 : `<span class="empty-state">Belum ada gejala dipilih.</span>`;
+            bindPillActions(posBox);
 
             // Negative pills
             const negBox = document.getElementById('negativePills');
@@ -46,10 +47,26 @@
                 ? Array.from(state.deniedSymptoms).map(k => `
                     <span class="denied-pill">
                         <span>${getFeatureLabel(k)}</span>
-                        ${state.phase !== 'FINISHED' ? `<button type="button" title="Hapus" onclick="removeSymptomPill('${k}', false)">&times;</button>` : ''}
+                        ${state.phase !== 'FINISHED' ? `<button type="button" title="Hapus gejala ${getFeatureLabel(k)}" data-remove-key="${k}" data-positive="false">&times;</button>` : ''}
                     </span>
                 `).join('')
                 : `<span class="empty-state">Belum ada gejala disangkal.</span>`;
+            bindPillActions(negBox);
+
+            if (state.uncertainSymptoms.size > 0) {
+                posBox.insertAdjacentHTML('beforeend', Array.from(state.uncertainSymptoms).map(k => `
+                    <span class="active-pill uncertain-pill"><span>${getFeatureLabel(k)} (Tidak yakin)</span></span>
+                `).join(''));
+            }
+
+            if (state.safetyAlertActive) {
+                document.getElementById('liveProbBadge').textContent = 'Skrining dihentikan';
+                document.getElementById('liveProbChart').innerHTML = '<p class="empty-state prob-empty">Ikuti arahan keselamatan pada percakapan. Perbandingan gejala dihentikan.</p>';
+                document.getElementById('liveUrgencyTitle').textContent = 'Perhatikan tanda bahaya';
+                document.getElementById('liveUrgencySub').textContent = 'Ikuti arahan pada peringatan di percakapan. Hasil kecocokan tidak menggantikan pertolongan.';
+                document.getElementById('liveUrgencyPill').textContent = 'Perhatian';
+                return;
+            }
 
             // Real-time Naive Bayes Chart (Top 5)
             const results = predictNaiveBayes(state.confirmedSymptoms, state.deniedSymptoms);
@@ -88,12 +105,18 @@
                     else if (u === 'Sedang') urgCard.classList.add('medium');
                     else urgCard.classList.add('low');
 
-                    urgTitle.textContent = `Kecocokan tertinggi: ${top.diagnosis}`;
+                    urgTitle.textContent = `Pola teratas pada contoh: ${top.diagnosis}`;
                     urgSub.textContent = u === 'Tinggi'
                         ? 'Disarankan segera periksa ke dokter/IGD.'
-                        : (u === 'Sedang' ? 'Pantau gejala & konsultasikan bila berlanjut.' : 'Dapat ditangani mandiri dengan istirahat.');
+                        : (u === 'Sedang' ? 'Pantau keluhan dan hubungi tenaga kesehatan bila berlanjut.' : 'Pantau keluhan. Hubungi tenaga kesehatan bila memburuk atau Anda merasa khawatir.');
                     urgPill.textContent = `Urgensi ${u}`;
                 }
             }
+        }
+
+        function bindPillActions(container) {
+            container.querySelectorAll('[data-remove-key]').forEach(button => {
+                button.addEventListener('click', () => removeSymptomPill(button.dataset.removeKey, button.dataset.positive === 'true'));
+            });
         }
 

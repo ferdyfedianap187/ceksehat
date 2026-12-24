@@ -18,8 +18,12 @@ const filledView = buildView([
     { diagnosis: 'Contoh B', percentage: 41.9 }
 ], 1);
 assert.equal(filledView.badge, '5 Teratas');
-assert.match(filledView.html, /42\.3%/);
-assert.match(filledView.html, /41\.9%/);
+assert.match(filledView.html, /42%/);
+assert.match(filledView.html, /42%/);
+assert.doesNotMatch(filledView.html, /42\.3%|41\.9%/);
+const resultCardSource = fs.readFileSync(path.join(root, 'js/ui/result-card.js'), 'utf8');
+assert.match(resultCardSource, /Kecocokan dengan contoh simulasi/);
+assert.doesNotMatch(resultCardSource, /Kecocokan Tertinggi/);
 
 const stateContext = vm.createContext({ window: {} });
 vm.runInContext(fs.readFileSync(path.join(root, 'js/core/state.js'), 'utf8'), stateContext);

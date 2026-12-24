@@ -2,6 +2,7 @@
            9. HASIL AKHIR INFORMATIF ("Mengapa Hasil Ini Muncul?", Red Flags, dll.)
            ========================================================================== */
         function executeFinalPrediction() {
+            if (state.safetyAlertActive) return;
             state.phase = 'FINISHED';
             setInputEnabled(false);
             updateLiveDashboard();
@@ -11,6 +12,7 @@
         }
 
         function renderResultCard(results) {
+            if (state.safetyAlertActive) return;
             if (isPredictionUncertain(results, state.confirmedSymptoms.size)) {
                 renderUncertainResultCard(results);
                 return;
@@ -50,7 +52,7 @@
                     <div class="diff-card">
                         <div class="diff-card-top">
                             <span>${alt.diagnosis}</span>
-                            <span style="color:var(--primary);">${alt.percentage.toFixed(1)}%</span>
+                            <span style="color:var(--primary);">${Math.round(alt.percentage)}%</span>
                         </div>
                         <div class="diff-note">
                             Gejala pembeda utama: <strong>${bestDiff.label}</strong> (${bestDiff.higherInAlt ? `lebih khas pada ${alt.diagnosis}` : `lebih khas pada ${top.diagnosis}`}).
@@ -64,16 +66,17 @@
             const html = `
                 <div class="result-card">
                     <div class="result-top">
+                        ${state.vulnerableContext ? '<div class="info-block amber" role="note"><strong>Perlu perhatian khusus.</strong> Karena keluhan melibatkan anak di bawah 5 tahun, lansia, atau kehamilan, hubungi tenaga kesehatan untuk arahan sebelum mengandalkan hasil skrining ini.</div>' : ''}
                         <div class="result-badges">
                             <span class="urgency-badge ${uClass}">Tingkat Urgensi: ${info.urgency}</span>
                         </div>
-                        <div class="result-eyebrow">Kecocokan Tertinggi pada Data Simulasi</div>
-                        <h3 class="result-disease">${top.diagnosis}</h3>
+                        <div class="result-eyebrow">Kecocokan dengan contoh simulasi</div>
+                        <h3 class="result-disease" tabindex="-1">${top.diagnosis}</h3>
                         <p class="result-desc">${info.description}</p>
                         <div class="result-meter">
                             <div class="result-meter-top">
                                 <span>Skor perbandingan dengan contoh</span>
-                                <strong>${top.percentage.toFixed(1)}%</strong>
+                                <strong>${Math.round(top.percentage)}%</strong>
                             </div>
                             <div class="bar-track" style="height: 9px;">
                                 <div class="bar-fill" style="width:${Math.min(100, Math.max(5, top.percentage))}%; background-color:var(--primary);"></div>
@@ -136,8 +139,8 @@
                         <!-- Tombol Aksi -->
                         <div class="result-actions">
                             ${showClinicBtn ? `<a href="https://www.google.com/maps/search/klinik+atau+IGD+terdekat" target="_blank" rel="noopener noreferrer" class="btn ${info.urgency === 'Tinggi' ? 'btn-danger' : 'btn-primary'}">Cari Klinik / IGD Terdekat</a>` : ''}
-                            <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak / Simpan Ringkasan (PDF)</button>
-                            <button type="button" class="btn btn-secondary" onclick="resetConsultation()">Mulai Konsultasi Baru</button>
+                            <button type="button" class="btn btn-secondary" data-result-action="print">Cetak / Simpan Ringkasan (PDF)</button>
+                            <button type="button" class="btn btn-secondary" data-result-action="reset">Mulai Konsultasi Baru</button>
                         </div>
 
                         <p style="font-size:11.8px;color:var(--text-muted);">
@@ -153,21 +156,23 @@
             row.innerHTML = html;
             chat.appendChild(row);
             chat.scrollTop = chat.scrollHeight;
+            row.querySelector('.result-disease')?.focus();
         }
 
         function renderUncertainResultCard(results) {
             const dengueIsVisibleCandidate = results.slice(0, 3).some(result => result.diagnosis === 'Demam Berdarah (DBD)');
             const candidates = results.slice(0, 3).map(result => `
                 <div class="diff-card">
-                    <div class="diff-card-top"><span>${result.diagnosis}</span><span>${result.percentage.toFixed(1)}%</span></div>
+                <div class="diff-card-top"><span>${result.diagnosis}</span><span>${Math.round(result.percentage)}%</span></div>
                 </div>
             `).join('');
             const html = `
                 <div class="result-card">
                     <div class="result-top">
+                        ${state.vulnerableContext ? '<div class="info-block amber" role="note"><strong>Perlu perhatian khusus.</strong> Karena keluhan melibatkan anak di bawah 5 tahun, lansia, atau kehamilan, hubungi tenaga kesehatan untuk arahan sebelum mengandalkan hasil skrining ini.</div>' : ''}
                         <div class="result-badges"><span class="uncertain-badge">Belum Cukup Data</span></div>
                         <div class="result-eyebrow">Hasil Skrining Awal</div>
-                        <h3 class="result-disease">Belum Bisa Dikerucutkan</h3>
+                        <h3 class="result-disease" tabindex="-1">Belum Bisa Dikerucutkan</h3>
                         <p class="result-desc"><strong>Belum bisa disimpulkan.</strong> Keluhan Anda masih mirip dengan beberapa kondisi di bawah ini. Periksakan ke tenaga kesehatan bila keluhan berlanjut atau memberat.</p>
                     </div>
                     <div class="result-body">
@@ -179,8 +184,8 @@
                         </div>
                         <p class="result-desc">Hasil ini belum cukup kuat untuk menyebut satu penyakit. Anda bisa menambahkan gejala lain yang benar-benar dirasakan atau berkonsultasi dengan tenaga kesehatan.</p>
                         <div class="result-actions">
-                            <button type="button" class="btn btn-secondary" onclick="resetConsultation()">Mulai Konsultasi Baru</button>
-                            <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak / Simpan Ringkasan (PDF)</button>
+                            <button type="button" class="btn btn-secondary" data-result-action="reset">Mulai Konsultasi Baru</button>
+                            <button type="button" class="btn btn-secondary" data-result-action="print">Cetak / Simpan Ringkasan (PDF)</button>
                         </div>
                         <p style="font-size:11.8px;color:var(--text-muted);"><strong>Catatan:</strong> Hasil ini adalah skrining awal otomatis untuk informasi, bukan pengganti diagnosis tenaga kesehatan.</p>
                     </div>
@@ -191,6 +196,7 @@
             const chat = document.getElementById('chatMessages');
             chat.appendChild(row);
             chat.scrollTop = chat.scrollHeight;
+            row.querySelector('.result-disease')?.focus();
         }
 
         function renderDengueSafetyNotice() {

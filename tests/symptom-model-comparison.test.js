@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const SymptomTextModel = require('../js/core/symptom-text-model');
+const SymptomTextModel = require('../experiments/symptom-text-model');
 
 const root = path.resolve(__dirname, '..');
 const lines = fs.readFileSync(path.join(__dirname, 'data/symptom-examples.csv'), 'utf8').trim().split(/\r?\n/).slice(1);

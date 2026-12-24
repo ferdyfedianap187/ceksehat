@@ -5,6 +5,8 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const messages = [];
+const timers = [];
+const input = { value: 'batuk dan demam' };
 const context = vm.createContext({
     window: {},
     addSystemMessage: html => messages.push({ type: 'system', html }),
@@ -13,8 +15,8 @@ const context = vm.createContext({
     disableAllFollowUpBtns: () => {},
     updateLiveDashboard: () => {},
     setInputEnabled: () => {},
-    document: { getElementById: () => ({ querySelectorAll: () => [], classList: { add: () => {} } }) },
-    setTimeout: () => 0
+    document: { getElementById: id => id === 'userInput' ? input : ({ querySelectorAll: () => [], classList: { add: () => {} } }) },
+    setTimeout: (...args) => { timers.push(args); return timers.length; }
 });
 for (const file of [
     'js/data/features.js',
@@ -83,5 +85,26 @@ assert.equal(vm.runInContext('state.phase', context), 'FINISHED');
 assert.equal(vm.runInContext('state.followUpQueue.length', context), 0);
 assert.ok(messages.some(message => /role="alert"/.test(message.html)));
 
+vm.runInContext(`
+    state.phase = 'FOLLOW_UP';
+    state.safetyAlertActive = false;
+    state.confirmedSymptoms.clear();
+    state.deniedSymptoms.clear();
+`, context);
+input.value = 'demam';
+const timersBeforeBlockedText = timers.length;
+vm.runInContext("handleUserSubmit({ preventDefault() {} })", context);
+assert.equal(vm.runInContext('state.confirmedSymptoms.size', context), 0);
+assert.equal(timers.length, timersBeforeBlockedText, 'teks baru tidak menjadwalkan pertanyaan kedua saat follow-up');
+assert.ok(messages.some(message => /jawab pertanyaan lanjutan/.test(message.html)));
+
+vm.runInContext("state.phase = 'INITIAL'; state.safetyAlertActive = false", context);
+input.value = 'saya tidak bisa bernapas dan demam';
+vm.runInContext("handleUserSubmit({ preventDefault() {} })", context);
+assert.equal(vm.runInContext('state.safetyAlertActive', context), true);
+assert.equal(vm.runInContext('state.confirmedSymptoms.size', context), 0, 'peringatan menghentikan penambahan gejala sebelum prediksi');
+assert.equal(vm.runInContext('state.followUpQueue.length', context), 0);
+
 console.log('LULUS: pertanyaan tidak mengulang gejala positif, negatif, atau yang belum diyakini.');
 console.log('LULUS: jawaban ya, tidak, dan tidak yakin disimpan dengan benar.');
+console.log('LULUS: teks saat pertanyaan lanjutan tidak membuat antrean kedua, tanda bahaya menghentikan pencatatan dan prediksi.');

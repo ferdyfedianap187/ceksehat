@@ -1,4 +1,4 @@
-# Perencanaan 10: Memahami Kalimat Pengguna dengan Lebih Luas
+﻿# Perencanaan 10: Memahami Kalimat Pengguna dengan Lebih Luas
 
 ## Tujuan
 
@@ -19,7 +19,7 @@ Karena hasil model lokal lebih rendah, model itu belum dipakai sebagai pengganti
 
 ## Kontrak Jawaban Prototipe
 
-`js/core/symptom-response-contract.js` memeriksa bentuk jawaban sebelum label bisa dipakai. Format yang diterima hanya:
+`experiments/symptom-response-contract.js` memeriksa bentuk jawaban sebelum label bisa dipakai. Format yang diterima hanya:
 
 ```json
 {
@@ -66,3 +66,4 @@ Tes memeriksa label yang sah, label di luar daftar, penyangkalan yang bertentang
 ## Batas dan Langkah Lanjut
 
 Kontrak jawaban yang valid hanya memastikan model mengikuti format; itu tidak menjamin label gejalanya benar. Perbandingan yang tersedia masih kecil dan simulasi. Jika nanti pemilik aplikasi ingin memakai model server, tentukan dulu siapa penyedia dan pengelolaannya, apa yang diberitahukan kepada pengguna, apakah teks keluhan boleh dikirim, serta bagaimana data ditangani. Setelah itu, buat prototipe server terpisah dan uji dengan contoh yang belum dipakai untuk menyusun model sebelum menghubungkannya ke aplikasi utama.
+

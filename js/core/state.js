@@ -8,6 +8,7 @@
             deniedSymptoms: new Set(),
             uncertainSymptoms: new Set(),
             safetyAlertActive: false,
+            vulnerableContext: false,
             followUpQueue: [],
             followUpCount: 0,
             maxFollowUps: 3,
@@ -16,6 +17,19 @@
 
         window.onload = function () {
             NB_MODEL = trainNaiveBayes(TRAINING_DATASET);
+            document.getElementById('chatForm').addEventListener('submit', handleUserSubmit);
+            document.getElementById('resetConsultationBtn').addEventListener('click', resetConsultation);
+            document.getElementById('toggleChipsBtn').addEventListener('click', toggleChips);
+            document.querySelectorAll('.cat-tab').forEach(button => {
+                button.addEventListener('click', () => selectChipCategory(button.dataset.category, button));
+            });
+            document.getElementById('chatMessages').addEventListener('click', event => {
+                const followUp = event.target.closest('[data-follow-up-key]');
+                if (followUp) answerFollowUp(followUp.dataset.followUpKey, followUp.dataset.answer, followUp.dataset.groupId);
+                const resultAction = event.target.closest('[data-result-action]');
+                if (resultAction?.dataset.resultAction === 'reset') resetConsultation();
+                if (resultAction?.dataset.resultAction === 'print') window.print();
+            });
             renderSymptomChips();
             resetConsultation();
             if (typeof LoadingScreen !== 'undefined') {
@@ -55,6 +69,7 @@
             state.deniedSymptoms.clear();
             state.uncertainSymptoms.clear();
             state.safetyAlertActive = false;
+            state.vulnerableContext = false;
             state.followUpQueue = [];
             state.followUpCount = 0;
             state.phase = 'INITIAL';

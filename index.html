@@ -69,7 +69,7 @@
             </div>
 
             <div class="header-actions">
-                <button type="button" class="btn btn-primary" onclick="resetConsultation()">
+                <button type="button" id="resetConsultationBtn" class="btn btn-primary">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -93,30 +93,28 @@
                 <span class="panel-meta">Skrining Awal &bull; Siap Membantu</span>
             </div>
 
-            <div id="chatMessages" class="chat-messages"></div>
+            <div id="chatMessages" class="chat-messages" aria-live="polite" aria-relevant="additions text"></div>
 
             <!-- Panel Input & Quick Symptom Chips per Kategori -->
             <div id="chatDock" class="chat-dock">
                 <div id="chipsWrapper">
                     <div class="chips-header">
                         <div class="cat-tabs" id="catTabs">
-                            <button type="button" class="cat-tab active" onclick="selectChipCategory('ALL', this)">Semua
+                            <button type="button" class="cat-tab active" data-category="ALL">Semua
                                 Gejala</button>
-                            <button type="button" class="cat-tab"
-                                onclick="selectChipCategory('pernapasan', this)">Pernapasan</button>
-                            <button type="button" class="cat-tab"
-                                onclick="selectChipCategory('pencernaan', this)">Pencernaan</button>
-                            <button type="button" class="cat-tab" onclick="selectChipCategory('umum_kulit', this)">Umum
+                            <button type="button" class="cat-tab" data-category="pernapasan">Pernapasan</button>
+                            <button type="button" class="cat-tab" data-category="pencernaan">Pencernaan</button>
+                            <button type="button" class="cat-tab" data-category="umum_kulit">Umum
                                 &amp; Kulit</button>
                         </div>
-                        <button type="button" id="toggleChipsBtn" class="toggle-link"
-                            onclick="toggleChips()">Sembunyikan</button>
+                        <button type="button" id="toggleChipsBtn" class="toggle-link">Sembunyikan</button>
                     </div>
                     <div id="chipsList" class="chips-scroll"></div>
                     <div id="safetyChipsList" class="safety-actions" aria-label="Tombol tanda bahaya"></div>
                 </div>
 
-                <form class="chat-form" onsubmit="handleUserSubmit(event)">
+                <form id="chatForm" class="chat-form">
+                    <label class="sr-only" for="userInput">Tulis keluhan atau gejala</label>
                     <input type="text" id="userInput" class="chat-input" autocomplete="off"
                         placeholder="Ketik keluhan (misal: saya demam, batuk, tapi tidak flu)...">
                     <button type="submit" id="sendBtn" class="btn btn-primary">Kirim</button>
@@ -175,6 +173,8 @@
             </div>
         </aside>
     </main>
+
+    <noscript><p class="noscript-message">CekSehat membutuhkan JavaScript aktif agar fitur skrining dapat digunakan.</p></noscript>
 
     <!-- ==================== JAVASCRIPT (100% OFFLINE) ==================== -->
     <script src="js/data/features.js"></script>

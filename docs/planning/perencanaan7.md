@@ -82,3 +82,8 @@ Ini menunjukkan bahwa gejala pada contoh latihan membuat beberapa kondisi sulit 
 ## Batasan dan Langkah Lanjut
 
 Sebelum angka pengujian dipakai dalam laporan kuliah sebagai evaluasi formal, minta pembimbing memeriksa apakah contoh dan label simulasi cukup masuk akal. Jika tujuan tugas adalah mengukur performa model secara lebih kuat, susun data uji yang ditinjau terpisah dan jangan mengubah data setelah melihat hasil. Data ini tidak boleh disebut data pasien atau bukti akurasi klinis.
+# Catatan verifikasi lanjutan
+
+Pagar tes `tests/test-config.js` ditetapkan pada baseline yang sudah terukur, yaitu 17 dari 24 contoh simulasi (70,8%) pada peringkat pertama. Ini bukan target medis atau klaim akurasi; perubahan yang menurunkan hasil pada kumpulan kecil ini membuat tes gagal agar perlu ditinjau.
+
+Tes `tests/leave-one-out.test.js` juga menjalankan validasi silang leave-one-out pada 48 contoh: setiap giliran melatih model memakai 47 baris lalu menguji satu baris yang ditahan. Hasil saat ini 44/48 (91,7%) benar di peringkat pertama. Semua contoh dibuat oleh tim proyek yang sama, jadi hasil ini hanya pemeriksaan konsistensi internal dan tidak menggambarkan kinerja pada pengguna atau pasien.
