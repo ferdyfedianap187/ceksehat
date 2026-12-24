@@ -38,10 +38,10 @@
                 <div class="prob-row ${idx === 0 && totalActive > 0 ? 'top-rank' : ''}">
                     <div class="prob-row-top">
                         <span class="prob-name">${r.diagnosis}</span>
-                        <span class="prob-val">${r.percentage.toFixed(1)}%</span>
+                        <span class="prob-val">${(totalActive > 0 ? r.percentage : 0).toFixed(1)}%</span>
                     </div>
                     <div class="bar-track">
-                        <div class="bar-fill" style="width: ${totalActive > 0 ? Math.max(2, r.percentage) : 12.5}%;"></div>
+                        <div class="bar-fill" style="width: ${totalActive > 0 ? Math.max(2, r.percentage) : 0}%;"></div>
                     </div>
                 </div>
             `).join('');
