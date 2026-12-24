@@ -1,7 +1,13 @@
         /* ==========================================================================
            2. DATASET LATIH TERINTEGRASI (48 BARIS P001 - P048)
            ========================================================================== */
-        // Data berikut adalah contoh simulasi untuk tugas, bukan data pasien.
+        // Urutan posisi pada setiap array `v` mengikuti SYMPTOM_FEATURES:
+        // 0 demam, 1 flu, 2 batuk, 3 sakit_tenggorokan, 4 sesak_napas,
+        // 5 nyeri_otot, 6 sakit_kepala, 7 mual_muntah, 8 nyeri_ulu_hati,
+        // 9 diare, 10 nyeri_perut, 11 bintik_merah, 12 lidah_kotor,
+        // 13 bersin, 14 hilang_penciuman, 15 lemas. Nilai 1 berarti dicentang,
+        // nilai 0 berarti tidak dicentang pada contoh simulasi.
+        // Data berikut adalah contoh simulasi buatan untuk tugas, bukan data pasien.
         // Jumlah contoh per kondisi tidak menggambarkan kejadian penyakit di masyarakat.
         // Sumber gejala umum dan batas pemakaian dicatat di docs/planning/perencanaan5.md.
         const RAW_RECORDS = [

@@ -124,7 +124,15 @@
         }
 
         function tokenizeClause(clause) {
-            const normalized = clause.replace(
+            const normalizedLocationPain = clause.replace(
+                /\bnyeri\s+(?:(?:di|pada)\s+)?(?:bagian\s+)?(?:bawah\s+)?(perut|kepala|tenggorokan|sendi|ulu\s+hati)\b/g,
+                (match, location) => `nyeri ${location}`
+            );
+            const normalizedMusclePhrase = normalizedLocationPain.replace(
+                /\b(otot|sendi)\s+(?:(?:aku|saya|ku|gue|gua|anda|kami)\s+)?(?:terasa\s+)?(kram|nyeri|sakit|pegal|ngilu)\b/g,
+                (match, bodyPart, complaint) => `${complaint} ${bodyPart}`
+            );
+            const normalized = normalizedMusclePhrase.replace(
                 /\b(kepala|perut|tenggorokan)\s+(?:(aku|saya|ku|gue|gua|anda|kami)\s+)?(?:(tidak|bukan|tanpa|gak|nggak|ga|ngga|tdk|belum)\s+)?(?:terasa\s+)?(sakit|nyeri|pusing)\b/g,
                 (match, bodyPart, pronoun, negation, complaint) => [negation, complaint, bodyPart].filter(Boolean).join(' ')
             );

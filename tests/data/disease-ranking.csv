@@ -1,0 +1,25 @@
+diagnosis,positive,negative,note
+Influenza,demam|flu|batuk|sakit_tenggorokan|nyeri_otot|sakit_kepala|bersin|lemas|mual_muntah,,simulasi uji kombinasi flu dan gejala umum
+Influenza,demam|flu|batuk|sakit_kepala|nyeri_otot|lemas,,simulasi uji kombinasi flu tanpa sakit tenggorokan
+Influenza,flu|batuk|sakit_tenggorokan|bersin|nyeri_otot,,simulasi uji keluhan pernapasan dengan gejala sistemik
+ISPA,demam|flu|batuk|sakit_tenggorokan|sesak_napas,,simulasi uji keluhan pernapasan dengan sesak
+ISPA,flu|batuk|sakit_tenggorokan|sesak_napas|nyeri_otot,,simulasi uji infeksi pernapasan
+ISPA,demam|batuk|sakit_tenggorokan|sesak_napas|sakit_kepala,,simulasi uji kombinasi ISPA tanpa pilek
+Demam Berdarah (DBD),demam|nyeri_otot|sakit_kepala|mual_muntah|nyeri_perut|bintik_merah|lemas|flu,,simulasi uji demam dengan ruam dan keluhan badan
+Demam Berdarah (DBD),demam|nyeri_otot|sakit_kepala|mual_muntah|bintik_merah|nyeri_perut,,simulasi uji demam dengan ruam
+Demam Berdarah (DBD),demam|sakit_kepala|mual_muntah|nyeri_perut|bintik_merah,,simulasi uji demam dengan keluhan pencernaan dan ruam
+Tipes (Demam Tifoid),demam|sakit_kepala|mual_muntah|diare|nyeri_perut|lidah_kotor|lemas,,simulasi uji demam dan keluhan pencernaan
+Tipes (Demam Tifoid),demam|sakit_kepala|mual_muntah|nyeri_perut|lidah_kotor,,simulasi uji demam dengan keluhan perut dan lidah
+Tipes (Demam Tifoid),demam|nyeri_otot|mual_muntah|diare|nyeri_perut|lemas,,simulasi uji demam dengan diare
+GERD / Maag Akut,sakit_tenggorokan|sesak_napas|mual_muntah|nyeri_ulu_hati|nyeri_perut|lemas,,simulasi uji keluhan ulu hati dan naik ke tenggorokan
+GERD / Maag Akut,sesak_napas|mual_muntah|nyeri_ulu_hati,,simulasi uji keluhan dominan ulu hati
+GERD / Maag Akut,sakit_tenggorokan|mual_muntah|nyeri_ulu_hati|nyeri_perut,,simulasi uji keluhan pencernaan bagian atas
+Diare Akut,mual_muntah|diare|nyeri_perut|lemas|nyeri_otot,,simulasi uji diare dengan keluhan perut
+Diare Akut,demam|mual_muntah|diare|nyeri_perut|nyeri_ulu_hati,,simulasi uji diare dengan demam
+Diare Akut,diare|nyeri_perut|lemas|mual_muntah|nyeri_otot,,simulasi uji diare dengan mual dan nyeri badan
+Rinitis Alergi,flu|bersin|lemas,,simulasi uji pilek dan bersin
+Rinitis Alergi,flu|bersin|sakit_kepala|lemas,,simulasi uji pilek dan bersin dengan sakit kepala
+Rinitis Alergi,flu|bersin|sakit_tenggorokan|lemas,,simulasi uji gejala hidung dengan tenggorokan
+COVID-19,demam|batuk|sakit_tenggorokan|sesak_napas|nyeri_otot|hilang_penciuman,,simulasi uji gejala pernapasan dengan hilang penciuman
+COVID-19,demam|batuk|sesak_napas|nyeri_otot|hilang_penciuman,,simulasi uji batuk sesak dan hilang penciuman
+COVID-19,batuk|sakit_tenggorokan|nyeri_otot|hilang_penciuman|lemas,,simulasi uji gejala tanpa demam

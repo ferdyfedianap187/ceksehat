@@ -285,5 +285,24 @@ test('jawaban untuk input yang tidak dikenali menyebut gejala dan penyakit yang 
     assert.match(context.getUnrecognizedInputMessage(true), /Peringatan di atas tetap perlu diperhatikan/);
 });
 
+test('istilah gejala dari dataset keluhan Indonesia dipetakan ke fitur yang tersedia', () => {
+    assert.deepEqual(readSymptoms('saya mengalami nyeri di bagian bawah perut'), {
+        positive: ['nyeri_perut'],
+        negative: []
+    });
+    assert.deepEqual(readSymptoms('otot terasa kram setelah aktivitas'), {
+        positive: ['nyeri_otot'],
+        negative: []
+    });
+    assert.deepEqual(readSymptoms('badan saya terasa lemah'), {
+        positive: ['lemas'],
+        negative: []
+    });
+    assert.deepEqual(readSymptoms('nyeri di dada'), {
+        positive: [],
+        negative: []
+    });
+});
+
 console.log(`\nRingkasan: ${passed} lulus, ${failed} gagal.`);
 if (failed > 0) process.exitCode = 1;
