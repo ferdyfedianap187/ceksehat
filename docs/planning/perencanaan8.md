@@ -1,66 +1,70 @@
 # Perencanaan 8: Memakai Contoh Kalimat untuk Melatih Pembaca Gejala
 
-## Masalahnya
-
-Kumpulan 219 kalimat di `tests/data/symptom-examples.csv` dipakai untuk memeriksa pembacaan teks. Aplikasi belum memakai kumpulan itu untuk belajar. Model penyakit juga tidak memakai kalimat tersebut; model penyakit membaca 16 tanda gejala berbentuk angka.
-
-Artinya, menambah kalimat di berkas tes saja tidak otomatis membuat chatbot lebih pintar.
-
 ## Tujuan
 
-Mencoba model klasifikasi teks sederhana yang bisa mengubah kalimat menjadi daftar gejala **yang dialami** dan **yang disangkal**. Bandingkan hasilnya dengan aturan kata kunci yang sekarang dipakai.
+Mencoba model klasifikasi teks yang belajar dari contoh kalimat, lalu membandingkannya dengan aturan kata kunci CekSehat pada kumpulan uji yang sama. Model teks hanya diminta membaca gejala positif dan yang disangkal; model tidak menebak penyakit.
 
-Contoh:
+## Data yang Digunakan
 
-| Kalimat | Hasil yang diharapkan |
-|---|---|
-| `kepala aku sakit banget` | Sakit Kepala dialami |
-| `batuk nggak, pilek juga nggak` | Batuk dan Pilek tidak dialami |
-| `cuaca di luar panas` | Tidak ada gejala yang dipilih |
+`tests/data/symptom-examples.csv` berisi 219 kalimat simulasi: 179 untuk latihan dan 40 untuk uji. Labelnya memakai 16 `key` gejala dari `js/data/features.js`. Semua contoh dan label ditulis untuk proyek, bukan berasal dari rekam medis.
 
-## Rancangan Data
+Sebelum evaluasi, kalimat uji diperiksa terhadap kalimat latihan. Kemiripan dihitung dari kata yang sama dengan rumus Jaccard sederhana. Pasangan paling mirip mendapat nilai 50%; tidak ada kalimat uji yang sama persis atau terlalu mirip dengan kalimat latihan menurut batas 60% yang dipakai pemeriksaan ini. Pemeriksaan ini membantu mengurangi kebocoran contoh, tetapi tidak membuktikan bahwa contoh uji mewakili percakapan pengguna sungguhan.
 
-Setiap baris perlu berisi kalimat, daftar gejala positif, daftar gejala negatif, dan catatan bahwa contoh adalah simulasi. Gunakan nama label yang sama dengan `key` pada `features.js`.
+## Model Percobaan
 
-- Pastikan tiap gejala memiliki contoh formal dan sehari-hari.
-- Sertakan kalimat gabungan, penyangkalan, pertanyaan, typo, dan kalimat tanpa gejala.
-- Periksa label sebelum dipakai. Label yang salah akan mengajari model hal yang salah.
-- Tambahkan contoh baru dari orang lain secara sukarela dan tanpa informasi pribadi. Jangan mengumpulkan riwayat kesehatan pengguna tanpa kebutuhan dan perlindungan yang jelas.
+`js/core/symptom-text-model.js` berisi Naive Bayes teks sederhana. Untuk tiap gejala, model membandingkan tiga label: gejala dialami, gejala disangkal, atau tidak ada label untuk gejala tersebut. Model belajar dari kata-kata di 179 contoh latihan dan mengembalikan daftar gejala positif dan negatif.
 
-## Cara Membandingkan
+Model ini belum dipasang sebagai pembaca utama di halaman aplikasi. Berkas itu digunakan sebagai percobaan yang bisa dijalankan di Node.js. Tanda bahaya tetap diperiksa oleh aturan keselamatan yang terpisah di `js/core/text-extraction.js`.
 
-1. Simpan satu kumpulan untuk menyusun atau melatih model dan kumpulan lain untuk tes.
-2. Pastikan kalimat yang hampir sama tidak tersebar di dua kumpulan. Kalau `kepala aku sakit` ada di latihan, jangan gunakan versi yang hanya beda satu kata sebagai satu-satunya bukti pengujian.
-3. Jalankan aturan yang sekarang dan model klasifikasi pada kalimat uji yang sama.
-4. Hitung gejala yang benar, gejala yang keliru ditambahkan, dan gejala yang terlewat.
-5. Lihat contoh gagal satu per satu. Jangan memilih model hanya karena satu nilai persentasenya lebih tinggi.
-6. Pertahankan aturan khusus tanda bahaya terpisah dari model yang belajar dari kalimat.
+## Hasil Perbandingan
 
-Model awal dapat berupa klasifikasi teks multi-label: satu kalimat bisa punya beberapa gejala. Jika teknologi pelatihan memakai Python, rencanakan dengan jelas cara memakai hasil model di aplikasi JavaScript. Jangan menaruh layanan pelatihan atau kunci rahasia di halaman browser.
+Jalankan:
 
-## Berkas yang Mungkin Berubah
+```powershell
+node tests/symptom-model-comparison.test.js
+```
 
-| Berkas | Perubahan |
-|---|---|
-| `tests/data/symptom-examples.csv` | Tambah dan rapikan contoh berlabel. |
-| `js/core/text-extraction.js` | Bisa tetap menjadi pembanding atau diganti bertahap setelah model baru diuji. |
-| `js/data/features.js` | Tetap menjadi sumber nama dan pertanyaan untuk 16 gejala. |
-| `tests/` | Bandingkan aturan dan model pada kumpulan uji yang sama. |
-| `README.md` | Jelaskan teknologi, cara menjalankan, dan batas hasil model. |
+Kedua cara membaca diuji pada 40 kalimat yang sama:
 
-## Kriteria Selesai
+| Hasil | Aturan kata kunci saat ini | Naive Bayes teks |
+|---|---:|---:|
+| Seluruh label kalimat tepat | 40/40 | 25/40 |
+| Precision gejala positif | 100,0% | 88,0% |
+| Recall gejala positif | 100,0% | 68,8% |
+| F1 gejala positif | 100,0% | 77,2% |
+| Penyangkalan benar | 4/4 | 0/4 |
+| Kalimat tanpa gejala tetap kosong | 4/4 | 3/4 |
 
-- Model menerima kalimat dan mengembalikan label gejala positif/negatif yang dikenal aplikasi.
-- Ada contoh uji yang tidak dipakai untuk melatih model.
-- Hasil model dan hasil aturan lama dibandingkan berdampingan.
-- Tanda bahaya dan kalimat tak dikenal tidak dipaksa menjadi gejala.
-- Cara kerja serta keterbatasan model diterangkan dengan bahasa sederhana.
+Nilai ini hanya berlaku untuk kumpulan simulasi kecil ini. Hasil 40/40 pada aturan kata kunci tidak berarti aplikasi 100% akurat untuk semua kalimat; contoh uji juga disusun oleh proyek dan jumlahnya terbatas.
 
-## Langkah Berikutnya
+## Contoh Kegagalan Model Teks
 
-- [ ] Periksa lagi 219 contoh dan labelnya.
-- [ ] Tambahkan variasi kalimat tanpa menyalin contoh yang hampir sama ke data uji.
-- [ ] Pilih teknologi model klasifikasi teks yang bisa dijelaskan di tugas kuliah.
-- [ ] Latih model untuk membaca gejala, bukan untuk memberi diagnosis langsung.
-- [ ] Bandingkan model dengan aturan lama memakai data uji yang sama.
-- [ ] Tinjau contoh yang salah sebelum memilih cara yang akan dipakai aplikasi.
+- Kata negasi seperti `tidak` atau `nggak` sering tidak cukup kuat untuk membuat model menandai gejala sebagai disangkal.
+- Istilah singkat seperti `mencret`, `loyo`, dan `heartburn` terlewat ketika contoh sejenisnya jarang ada di data latihan.
+- Kalimat `saya lapar ingin makan` keliru dianggap sebagai mual. Ini menunjukkan model kadang mengeluarkan gejala meskipun input tidak membicarakannya.
+- Beberapa kalimat tanpa gejala mendapat label gejala.
+
+Penyebab utamanya adalah data latihan yang sedikit dan kata-kata yang jarang muncul. Naive Bayes yang dicoba hanya belajar pola kata sederhana; model ini belum memahami arti kalimat seperti manusia.
+
+## Keputusan
+
+- [x] Periksa kembali jumlah, format, dan label 219 contoh.
+- [x] Pastikan contoh uji terpisah dari latihan dan tidak memiliki pasangan kata yang terlalu mirip menurut pemeriksaan sederhana.
+- [x] Pilih model yang dapat dijelaskan: Naive Bayes teks dengan tiga keadaan per gejala.
+- [x] Latih model untuk memberi label gejala, bukan nama penyakit.
+- [x] Bandingkan model dan aturan lama pada 40 contoh uji yang sama.
+- [x] Tinjau contoh yang salah.
+- [x] Pertahankan aturan saat ini sebagai pembaca utama karena hasil percobaan teks lebih rendah dan penyangkalannya belum baik.
+- [x] Pastikan pemeriksaan tanda bahaya tetap terpisah dari model klasifikasi.
+- [x] Jelaskan cara menjalankan dan keterbatasan percobaan.
+
+## Berkas Terkait
+
+- `tests/data/symptom-examples.csv`: kalimat simulasi latihan dan uji.
+- `js/core/symptom-text-model.js`: model percobaan.
+- `tests/symptom-model-comparison.test.js`: pembandingan model dan aturan lama.
+- `js/core/text-extraction.js`: pembaca yang tetap dipakai aplikasi serta pemeriksaan tanda bahaya.
+
+## Batas dan Langkah Selanjutnya
+
+Model percobaan belum layak menggantikan aturan lama. Untuk mengujinya lagi, perlu lebih banyak contoh beragam yang diberi label dengan teliti, terutama kalimat penyangkalan dan kalimat tanpa gejala. Hindari menyalin kalimat pribadi yang memuat informasi kesehatan. Sebelum hasilnya dipakai sebagai evaluasi formal, mintalah pembimbing memeriksa label simulasi.

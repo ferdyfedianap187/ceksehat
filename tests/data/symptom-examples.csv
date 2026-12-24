@@ -177,15 +177,15 @@ malaria,,,train,simulasi,nama penyakit belum tentu ada di data
 di luar sedang hujan,,,train,simulasi,bukan keluhan kesehatan
 apa arti demam berdarah,,,train,simulasi,pertanyaan tentang penyakit bukan gejala yang dialami
 hari ini saya belajar,,,train,simulasi,bukan keluhan kesehatan
-demam saya masih tinggi,demam,,test,simulasi,contoh uji baru
+badanku menggigil semalaman,demam,,test,simulasi,contoh uji dengan susunan berbeda
 hidung berair terus,flu,,test,simulasi,contoh uji baru
 batuk-batuk dari pagi,batuk,,test,simulasi,contoh uji baru
 tenggorokan terasa nyeri,sakit_tenggorokan,,train,simulasi,contoh pengembangan
 napas pendek sekali,sesak_napas,,test,simulasi,contoh uji baru
-otot saya pegal,nyeri_otot,,test,simulasi,contoh uji baru
+sendi rasanya linu,nyeri_otot,,test,simulasi,contoh uji dengan susunan berbeda
 pusing sebelah,sakit_kepala,,test,simulasi,contoh uji baru
-saya mual berat,mual_muntah,,test,simulasi,contoh uji baru
-nyeri di ulu hati,nyeri_ulu_hati,,test,simulasi,contoh uji baru
+perut mual saat mencium bau makanan,mual_muntah,,test,simulasi,contoh uji dengan susunan berbeda
+heartburn setelah makan,nyeri_ulu_hati,,test,simulasi,contoh uji dengan istilah berbeda
 mencret terus,diare,,test,simulasi,contoh uji baru
 perut mulas,nyeri_perut,,test,simulasi,contoh uji baru
 ruam merah pada kulit,bintik_merah,,test,simulasi,contoh uji baru
@@ -193,8 +193,8 @@ lidah putih,lidah_kotor,,test,simulasi,contoh uji baru
 bersin terus menerus,bersin,,test,simulasi,contoh uji baru
 saya kehilangan penciuman,hilang_penciuman,,test,simulasi,contoh uji baru
 loyo sekali,lemas,,test,simulasi,contoh uji baru
-saya sedang tidak demam,,demam,test,simulasi,contoh uji negasi
-batuk nggak,,batuk,test,simulasi,contoh uji negasi
+demamnya nggak terasa,,demam,test,simulasi,contoh uji negasi dengan susunan berbeda
+batuk tidak muncul,,batuk,test,simulasi,contoh uji negasi dengan susunan berbeda
 saya tidak sesak,,sesak_napas,test,simulasi,contoh uji negasi
 pilek nggak ada,,flu,test,simulasi,contoh uji negasi
 cuaca di luar panas sekali,,,test,simulasi,contoh uji tanpa gejala
@@ -203,18 +203,18 @@ saya lapar ingin makan,,,test,simulasi,bukan keluhan yang didukung
 ini tugas kuliah saya,,,test,simulasi,bukan keluhan kesehatan
 saya merasa panas dan menggigil,demam,,test,simulasi,contoh uji lanjutan
 hidung tersumbat sejak tadi,flu,,test,simulasi,contoh uji lanjutan
-saya sedang batuk,batuk,,test,simulasi,contoh uji lanjutan
-nyeri tenggorokan saat menelan,sakit_tenggorokan,,test,simulasi,contoh uji lanjutan
-napas saya terasa sesak,sesak_napas,,test,simulasi,contoh uji lanjutan
+batuk timbul berulang kali,batuk,,test,simulasi,contoh uji dengan susunan berbeda
+nyeri telan,sakit_tenggorokan,,test,simulasi,contoh uji dengan istilah berbeda
+sesak muncul saat menarik napas,sesak_napas,,test,simulasi,contoh uji dengan susunan berbeda
 badan terasa ngilu,nyeri_otot,,test,simulasi,contoh uji lanjutan
 kepala terasa pening,sakit_kepala,,test,simulasi,contoh uji lanjutan
 perasaan saya eneg,mual_muntah,,test,simulasi,contoh uji lanjutan
 lambung perih setelah makan,nyeri_ulu_hati,,test,simulasi,contoh uji lanjutan
 BAB encer sejak pagi,diare,,test,simulasi,contoh uji lanjutan
-perut terasa begah,nyeri_perut,,test,simulasi,contoh uji lanjutan
-bintik-bintik merah di kulit,bintik_merah,,test,simulasi,contoh uji lanjutan
-lidah terasa pahit,lidah_kotor,,test,simulasi,contoh uji lanjutan
-saya sering bersin,bersin,,test,simulasi,contoh uji lanjutan
-tidak bisa mencium bau,hilang_penciuman,,test,simulasi,contoh uji lanjutan
+abdomen terasa kembung,nyeri_perut,,test,simulasi,contoh uji dengan istilah berbeda
+ruam kemerahan muncul di lengan,bintik_merah,,test,simulasi,contoh uji dengan susunan berbeda
+lidah kotor,lidah_kotor,,test,simulasi,contoh uji dengan susunan berbeda
+hidung terasa geli lalu bersin,bersin,,test,simulasi,contoh uji dengan susunan berbeda
+indera penciuman mendadak hilang,hilang_penciuman,,test,simulasi,contoh uji dengan istilah berbeda
 saya kehabisan tenaga,lemas,,test,simulasi,contoh uji lanjutan
 suara serak sejak pagi,sakit_tenggorokan,,test,simulasi,contoh uji lanjutan
