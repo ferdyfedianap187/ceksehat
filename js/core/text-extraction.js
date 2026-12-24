@@ -17,6 +17,40 @@
             'mulai', 'tengah', 'sampai', 'terus', 'sering', 'sambil', 'ketika', 'saat', 'waktu'
         ]);
 
+        // Kata-kata ini mirip secara ejaan, tetapi artinya berbeda dan tidak boleh
+        // saling dianggap sebagai typo gejala.
+        const FUZZY_BLOCKED_PAIRS = new Set([
+            'berdarah|berdahak',
+            'ngos|ingus',
+            'ngosan|ingus',
+            'ngosan|ingusan'
+        ]);
+
+        const SAFETY_ALERT_RULES = [
+            {
+                id: 'bleeding',
+                keywords: [
+                    'bab berdarah', 'berak darah', 'darah pada bab', 'darah di bab',
+                    'darah pada tinja', 'darah di tinja', 'tinja berdarah', 'feses berdarah',
+                    'gusi berdarah', 'darah dari gusi', 'mimisan', 'hidung berdarah',
+                    'darah dari hidung', 'muntah darah', 'muntah berdarah',
+                    'darah dalam muntah', 'batuk darah', 'batuk berdarah',
+                    'darah dalam dahak', 'dahak berdarah'
+                ],
+                message: 'Anda menyebut perdarahan. CekSehat tidak dapat menentukan penyebabnya. Darah pada tinja, muntah, dahak, atau perdarahan gusi/hidung bersama keluhan lain perlu dinilai tenaga kesehatan. Cari pertolongan segera jika perdarahan banyak atau berlanjut, atau disertai sesak, nyeri perut hebat, atau lemas berat.'
+            },
+            {
+                id: 'breathing_difficulty',
+                keywords: [
+                    'sesak napas', 'sesak nafas', 'susah bernapas', 'sulit bernapas',
+                    'susah bernafas', 'sulit bernafas', 'susah napas', 'susah nafas',
+                    'napas pendek', 'nafas pendek', 'napas terasa berat', 'nafas terasa berat',
+                    'napas terasa sesak', 'nafas terasa sesak', 'dada terasa berat saat bernapas'
+                ],
+                message: 'Anda menyebut kesulitan bernapas. Jika sesaknya berat, memburuk, atau disertai nyeri dada, segera cari pertolongan medis.'
+            }
+        ];
+
         function levenshteinDistance(a, b) {
             if (a === b) return 0;
             if (!a.length) return b.length;
@@ -43,6 +77,7 @@
         function isFuzzyTokenMatch(token, target) {
             if (token === target) return true;
             if (STOPWORDS_FUZZY.has(token)) return false;
+            if (FUZZY_BLOCKED_PAIRS.has(`${token}|${target}`) || FUZZY_BLOCKED_PAIRS.has(`${target}|${token}`)) return false;
             if (target.length < 4 || token.length < 4) return false;
 
             const maxDist = target.length >= 7 ? 2 : 1;
@@ -71,6 +106,55 @@
                 .split(',')
                 .map(c => c.trim())
                 .filter(Boolean);
+        }
+
+        const FEATURE_KEYWORD_TOKENS = new Set(
+            SYMPTOM_FEATURES.flatMap(feature => feature.keywords)
+                .flatMap(keyword => keyword.toLowerCase().trim().split(/\s+/))
+        );
+
+        function normalizeTokenForMatching(token) {
+            for (const suffix of ['nya', 'ku', 'mu']) {
+                if (!token.endsWith(suffix) || token.length <= suffix.length + 2) continue;
+                const base = token.slice(0, -suffix.length);
+                if (FEATURE_KEYWORD_TOKENS.has(base)) return base;
+            }
+            return token;
+        }
+
+        function tokenizeClause(clause) {
+            const normalized = clause.replace(
+                /\b(kepala|perut|tenggorokan)\s+(?:(?:aku|saya|ku|gue|gua|anda|kami)\s+)?(?:terasa\s+)?(sakit|nyeri|pusing)\b/g,
+                '$2 $1'
+            );
+
+            return normalized.split(/\s+/)
+                .filter(Boolean)
+                .map(normalizeTokenForMatching);
+        }
+
+        function isSymptomNegated(tokens, matchIndex, keyword) {
+            const keywordLength = keyword.toLowerCase().trim().split(/\s+/).length;
+            const matchEnd = matchIndex + keywordLength - 1;
+            const negationBefore = tokens.findIndex(token => NEGATION_WORDS.has(token));
+            if (negationBefore !== -1 && negationBefore < matchIndex) return true;
+
+            // Dalam percakapan, penyangkalan sering diletakkan setelah gejala:
+            // "batuk nggak" atau "pilek juga nggak".
+            const scopeFillers = new Set(['juga', 'sama', 'kok', 'sih', 'aja', 'pun']);
+            const severityWords = new Set(['parah', 'berat', 'sering', 'terus', 'keras', 'banyak', 'berdahak', 'kering', 'sedikit']);
+            for (let i = matchEnd + 1; i < tokens.length && i <= matchEnd + 3; i++) {
+                if (!NEGATION_WORDS.has(tokens[i])) {
+                    if (!scopeFillers.has(tokens[i])) break;
+                    continue;
+                }
+
+                // "batuk tidak parah" masih berarti ada batuk, hanya tidak berat.
+                if (tokens[i + 1] && severityWords.has(tokens[i + 1])) return false;
+                return true;
+            }
+
+            return negationBefore !== -1 && matchIndex > negationBefore;
         }
 
         function findKeywordIndexInTokens(tokens, keyword) {
@@ -105,6 +189,40 @@
             return -1;
         }
 
+        function findExactKeywordIndexInTokens(tokens, keyword) {
+            const keywordTokens = keyword.toLowerCase().trim().split(/\s+/);
+            if (keywordTokens.length === 0 || tokens.length < keywordTokens.length) return -1;
+
+            for (let i = 0; i <= tokens.length - keywordTokens.length; i++) {
+                if (keywordTokens.every((token, offset) => tokens[i + offset] === token)) return i;
+            }
+            return -1;
+        }
+
+        function extractSafetyAlerts(text) {
+            if (!text) return [];
+
+            const alerts = [];
+            splitIntoClauses(text).forEach(clause => {
+                const tokens = tokenizeClause(clause);
+                const negationIndex = tokens.findIndex(token => NEGATION_WORDS.has(token));
+
+                SAFETY_ALERT_RULES.forEach(rule => {
+                    const alreadyAdded = alerts.some(alert => alert.id === rule.id);
+                    if (alreadyAdded) return;
+
+                    const hasNonNegatedAlert = rule.keywords.some(keyword => {
+                        const matchIndex = findExactKeywordIndexInTokens(tokens, keyword);
+                        return matchIndex !== -1 && (negationIndex === -1 || matchIndex <= negationIndex);
+                    });
+
+                    if (hasNonNegatedAlert) alerts.push({ id: rule.id, message: rule.message });
+                });
+            });
+
+            return alerts;
+        }
+
         function extractSymptomsWithNegation(text) {
             const positives = new Set();
             const negatives = new Set();
@@ -113,16 +231,14 @@
             const clauses = splitIntoClauses(text);
 
             clauses.forEach(clause => {
-                const tokens = clause.split(/\s+/).filter(Boolean);
+                const tokens = tokenizeClause(clause);
                 if (tokens.length === 0) return;
-
-                const negationIndex = tokens.findIndex(t => NEGATION_WORDS.has(t));
 
                 SYMPTOM_FEATURES.forEach(f => {
                     for (let i = 0; i < f.keywords.length; i++) {
                         const matchIdx = findKeywordIndexInTokens(tokens, f.keywords[i]);
                         if (matchIdx !== -1) {
-                            const isNegated = negationIndex !== -1 && matchIdx > negationIndex;
+                            const isNegated = isSymptomNegated(tokens, matchIdx, f.keywords[i]);
                             if (isNegated) {
                                 negatives.add(f.key);
                                 positives.delete(f.key);
@@ -149,6 +265,7 @@
             if (!raw && state.confirmedSymptoms.size === 0) return;
 
             const { positives, negatives } = extractSymptomsWithNegation(raw);
+            const safetyAlerts = extractSafetyAlerts(raw);
             positives.forEach(k => { state.confirmedSymptoms.add(k); state.deniedSymptoms.delete(k); });
             negatives.forEach(k => { state.deniedSymptoms.add(k); state.confirmedSymptoms.delete(k); });
 
@@ -161,13 +278,29 @@
             }
 
             addUserMessage(html);
+            safetyAlerts.forEach(alert => {
+                addSystemMessage(`<div class="safety-alert" role="alert"><strong>Perhatian:</strong> ${alert.message}</div>`);
+            });
             input.value = '';
             renderSymptomChips();
             updateLiveDashboard();
 
+            if (raw && positives.size === 0 && negatives.size === 0) {
+                setTimeout(() => {
+                    const message = safetyAlerts.length > 0
+                        ? `<p>Gejala yang cocok dengan daftar CekSehat belum ditemukan dari pesan ini. Peringatan di atas tetap perlu diperhatikan.</p>`
+                        : `<p><strong>Gejala belum ditemukan.</strong> Saya belum menemukan gejala yang cocok di data simulasi CekSehat. Jika Anda menanyakan nama penyakit, informasi penyakit itu mungkin belum tersedia di aplikasi. Coba ceritakan bagian tubuh yang terasa tidak nyaman dan apa yang dirasakan, atau pilih gejala dari tombol di bawah.</p>`;
+                    addSystemMessage(message);
+                }, 220);
+                return;
+            }
+
             if (state.confirmedSymptoms.size === 0) {
                 setTimeout(() => {
-                    addSystemMessage(`<p>Mohon maaf, keluhan tersebut belum saya kenali. Coba sebutkan gejala seperti <strong>demam, batuk, pilek, sesak napas, nyeri ulu hati, diare, bintik merah</strong>, atau pilih dari tombol di bawah.</p>`);
+                    const message = safetyAlerts.length > 0
+                        ? `<p>Saya belum menemukan gejala yang cocok untuk dibandingkan. Ikuti peringatan di atas dan jelaskan keluhan lain jika ada.</p>`
+                        : `<p>Mohon maaf, keluhan tersebut belum saya kenali. Coba sebutkan gejala seperti <strong>demam, batuk, pilek, sesak napas, nyeri ulu hati, diare, bintik merah</strong>, atau pilih dari tombol di bawah.</p>`;
+                    addSystemMessage(message);
                 }, 220);
                 return;
             }

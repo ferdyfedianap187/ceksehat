@@ -37,17 +37,31 @@ ceksehat/
 │       ├── loading-screen.js
 │       ├── result-card.js
 │       └── symptom-chips.js
+├── tests/
+│   └── text-extraction.test.js
 └── docs/
     └── planning/
         ├── perencanaan1.md
         ├── perencanaan2.md
         ├── perencanaan3.md
         ├── perencanaan4.md
-        └── perencanaan5.md
+        ├── perencanaan5.md
+        ├── perencanaan6.md
+        └── panduan-commit-push.md
 ```
 
 Urutan pemuatan berkas JavaScript di `index.html` penting. Data dan fitur dimuat lebih dulu, lalu mesin dan alur aplikasi, kemudian komponen tampilan.
 
+## Memeriksa pembacaan teks
+
+Jika Node.js sudah terpasang, jalankan pemeriksaan kasus teks dari PowerShell:
+
+```powershell
+node tests/text-extraction.test.js
+```
+
 ## Dokumentasi perencanaan
 
 Dokumen perencanaan berada di `docs/planning/`. Rencana pengembangan data dan skrining terbaru ada di [`docs/planning/perencanaan5.md`](docs/planning/perencanaan5.md).
+Rencana perbaikan pembacaan keluhan ada di [`docs/planning/perencanaan6.md`](docs/planning/perencanaan6.md).
+Panduan menyimpan perubahan ke GitHub ada di [`docs/planning/panduan-commit-push.md`](docs/planning/panduan-commit-push.md).
