@@ -1,58 +1,42 @@
 # Perencanaan 11: Membuat Pertanyaan Lanjutan Lebih Membantu
 
-## Masalahnya
-
-Bot sekarang bisa bertanya sampai tiga kali dengan pilihan “Ya” atau “Tidak”. Urutan pertanyaan dipilih dari perbedaan pola di data latihan. Cara ini belum bertanya kapan gejala mulai, apakah makin berat, atau informasi apa yang masih perlu diperjelas.
-
 ## Tujuan
 
-Menggunakan pertanyaan lanjutan untuk melengkapi informasi gejala dan menjelaskan hasil dengan lebih baik. Pertanyaan tidak boleh membuat diagnosis pasti dan tidak boleh menunda arahan mencari pertolongan saat muncul tanda bahaya.
+Pertanyaan lanjutan perlu membantu pengguna melengkapi gejala tanpa membuat mereka memilih jawaban tertentu, mengulang pertanyaan, atau mengira jawaban tentang lama keluhan sebagai gejala baru.
 
-## Rancangan Pertanyaan
+## Perubahan yang Diterapkan
 
-Kelompok pertanyaan yang dapat dipertimbangkan:
+- Urutan pertanyaan tetap memilih gejala yang paling membantu membedakan tiga kondisi teratas menurut pola data latihan.
+- Kalimat pertanyaan sekarang menyebut bahwa tujuannya membandingkan keluhan yang sudah diceritakan, lalu menanyakan kondisi saat ini dengan nada netral.
+- Jawaban tersedia dalam tiga pilihan: **Ya, saya alami**, **Tidak**, dan **Tidak yakin**.
+- Jawaban “Tidak” disimpan sebagai gejala yang disangkal. “Tidak yakin” tidak dianggap positif atau negatif, tetapi dicatat agar gejala yang sama tidak ditanyakan lagi.
+- Gejala yang sudah disebut pengguna, disangkal, atau belum diyakini tidak muncul lagi di daftar pertanyaan.
+- Batas pertanyaan otomatis tetap maksimal tiga. Jika pertanyaan habis atau batas tercapai, aplikasi melanjutkan ke hasil skrining dengan keterangan bahwa hasil bukan diagnosis.
+- Jika pengguna menjawab “Ya” untuk sesak napas pada pertanyaan lanjutan, aplikasi menampilkan peringatan keselamatan dan menghentikan pertanyaan skrining. Tanda bahaya tidak ditentukan dari skor penyakit.
+- Pertanyaan tentang durasi dan perubahan keluhan belum ditambahkan ke penilaian. Data latihan tidak memuat informasi tersebut, sehingga jawaban seperti “sudah tiga hari” atau “makin berat” tidak boleh dihitung sebagai gejala baru atau mengubah skor tanpa dasar data yang sesuai.
 
-1. **Gejala utama:** memastikan pengguna memang mengalami gejala yang dikenali.
-2. **Lama keluhan:** misalnya mulai kapan atau sudah berapa lama.
-3. **Perubahan:** membaik, tetap, atau makin berat.
-4. **Tanda bahaya:** pertanyaan khusus yang sudah ditinjau sumber kesehatan dan pembimbing.
+## Pemeriksaan
 
-Jangan menanyakan semuanya kepada setiap pengguna. Pilih yang paling berguna untuk keluhan yang sudah disebut dan jangan mengulang pertanyaan yang sudah dijawab.
+Jalankan:
 
-## Urutan Kerja
+```powershell
+node tests/follow-up.test.js
+node tests/text-extraction.test.js
+```
 
-1. Catat informasi apa saja yang sudah diketahui dari teks dan tombol gejala.
-2. Tentukan pertanyaan mana yang paling membantu membedakan kondisi berdasarkan data yang tersedia.
-3. Tambahkan pilihan selain “Ya/Tidak” bila diperlukan, seperti “tidak yakin” atau jawaban lama keluhan.
-4. Batasi jumlah pertanyaan supaya alur tetap ringan, tetapi jangan menganggap tiga pertanyaan selalu cukup.
-5. Jika ada tanda yang perlu perhatian segera, tampilkan arahan keselamatan yang sudah diperiksa sebelum melanjutkan skrining.
-6. Setelah tiap jawaban, hitung ulang hasil dan pastikan jawaban lama tidak terhapus atau bertentangan tanpa penjelasan.
-7. Uji alur pendek, alur dengan jawaban “tidak”, dan alur saat keluhan makin berat.
+Tes `follow-up.test.js` memeriksa bahwa gejala yang sudah dijawab tidak ditanyakan ulang, jawaban Ya/Tidak/Tidak yakin masuk ke tempat yang benar, dan tanda sesak dari pertanyaan lanjutan memicu peringatan sebelum alur berhenti. Tes pembacaan teks juga memastikan lama/perubahan keluhan tidak menambah gejala baru.
 
-## Berkas yang Mungkin Berubah
+## Status
 
-| Berkas | Perubahan |
-|---|---|
-| `js/core/follow-up.js` | Aturan memilih dan menampilkan pertanyaan lanjutan. |
-| `js/core/state.js` | Menyimpan jawaban durasi, perubahan keluhan, atau tingkat berat jika diperlukan. |
-| `js/data/features.js` atau berkas data baru | Pertanyaan yang terkait dengan gejala. |
-| `js/ui/` dan `css/` | Tampilan jawaban tambahan. |
-| `tests/` | Uji urutan pertanyaan, jawaban, dan perhitungan ulang. |
+- [x] Tinjau alur pertanyaan lama yang hanya memberi pilihan Ya/Tidak.
+- [x] Pertahankan pemilihan pertanyaan yang berhubungan dengan gejala dan data yang sudah tersedia.
+- [x] Tambahkan jawaban “Tidak yakin”.
+- [x] Cegah pertanyaan yang sama muncul lagi setelah jawaban positif, negatif, atau tidak yakin.
+- [x] Pastikan informasi durasi/perubahan tidak menjadi gejala baru.
+- [x] Tampilkan peringatan keselamatan dan hentikan pertanyaan lanjutan saat sesak napas terkonfirmasi.
+- [x] Uji jawaban Ya, Tidak, Tidak yakin, pengulangan, dan tanda bahaya.
+- [ ] Minta pembimbing meninjau kembali kata-kata tanda bahaya. Tidak ada teks tanda bahaya baru selain penggunaan aturan yang sudah tersedia.
 
-## Kriteria Selesai
+## Batas dan Langkah Lanjut
 
-- Pertanyaan mengikuti gejala yang sudah disebut pengguna.
-- Bot tidak menanyakan gejala yang sama berulang kali.
-- Jawaban “tidak” tetap dicatat sebagai tidak dialami.
-- Informasi waktu atau perubahan keluhan tidak dianggap sebagai gejala baru.
-- Arahan tanda bahaya tidak bergantung pada skor penyakit saja.
-- Pengguna tetap diberi tahu bahwa hasilnya adalah skrining awal, bukan diagnosis.
-
-## Langkah Berikutnya
-
-- [ ] Tinjau pertanyaan lanjutan yang sekarang dan catat bagian yang membingungkan.
-- [ ] Tentukan pertanyaan waktu dan perubahan keluhan yang paling berguna.
-- [ ] Tinjau kata-kata tanda bahaya dengan sumber dan pembimbing.
-- [ ] Rancang aturan agar pertanyaan tidak berulang.
-- [ ] Uji berbagai alur jawaban dan pastikan hasil diperbarui dengan benar.
-- [ ] Catat apa yang berubah dan batas kemampuan skrining.
+Urutan pertanyaan masih ditentukan dari contoh simulasi, bukan hasil penelitian klinis. Jawaban durasi dan perubahan keluhan belum memengaruhi hasil penyakit. Untuk memakai informasi itu dalam penilaian, perlu data dan sumber yang sesuai serta pemeriksaan pembimbing. Hasil CekSehat tetap skrining awal dan bukan diagnosis.

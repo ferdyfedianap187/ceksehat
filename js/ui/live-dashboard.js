@@ -1,6 +1,27 @@
         /* ==========================================================================
            8. UPDATE LIVE ANALYSIS DASHBOARD (KOLOM KANAN)
            ========================================================================== */
+        function buildLiveProbabilityView(results, totalActive) {
+            if (totalActive === 0) {
+                return {
+                    badge: 'Belum ada hasil',
+                    html: '<p class="empty-state prob-empty">Masukkan atau pilih gejala dulu untuk melihat kecocokan dengan contoh simulasi.</p>'
+                };
+            }
+            const html = results.slice(0, 5).map((result, index) => `
+                <div class="prob-row ${index === 0 ? 'top-rank' : ''}">
+                    <div class="prob-row-top">
+                        <span class="prob-name">${result.diagnosis}</span>
+                        <span class="prob-val">${result.percentage.toFixed(1)}%</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: ${Math.max(2, result.percentage)}%;"></div>
+                    </div>
+                </div>
+            `).join('');
+            return { badge: '5 Teratas', html };
+        }
+
         function updateLiveDashboard() {
             const totalActive = state.confirmedSymptoms.size + state.deniedSymptoms.size;
             document.getElementById('symptomCountBadge').textContent = state.confirmedSymptoms.size + ' Gejala';
@@ -32,19 +53,10 @@
 
             // Real-time Naive Bayes Chart (Top 5)
             const results = predictNaiveBayes(state.confirmedSymptoms, state.deniedSymptoms);
-            const top5 = results.slice(0, 5);
             const chartEl = document.getElementById('liveProbChart');
-            chartEl.innerHTML = top5.map((r, idx) => `
-                <div class="prob-row ${idx === 0 && totalActive > 0 ? 'top-rank' : ''}">
-                    <div class="prob-row-top">
-                        <span class="prob-name">${r.diagnosis}</span>
-                        <span class="prob-val">${(totalActive > 0 ? r.percentage : 0).toFixed(1)}%</span>
-                    </div>
-                    <div class="bar-track">
-                        <div class="bar-fill" style="width: ${totalActive > 0 ? Math.max(2, r.percentage) : 0}%;"></div>
-                    </div>
-                </div>
-            `).join('');
+            const probabilityView = buildLiveProbabilityView(results, totalActive);
+            document.getElementById('liveProbBadge').textContent = probabilityView.badge;
+            chartEl.innerHTML = probabilityView.html;
 
             // Urgency Mini-Card
             const urgCard = document.getElementById('liveUrgencyCard');
@@ -53,6 +65,12 @@
             const urgPill = document.getElementById('liveUrgencyPill');
 
             urgCard.className = 'urgency-live';
+            if (state.safetyAlertActive) {
+                urgTitle.textContent = 'Perhatikan tanda bahaya';
+                urgSub.textContent = 'Ikuti arahan pada peringatan di percakapan. Hasil kecocokan tidak menggantikan pertolongan.';
+                urgPill.textContent = 'Perhatian';
+                return;
+            }
             if (totalActive === 0) {
                 urgTitle.textContent = 'Belum ada data gejala';
                 urgSub.textContent = 'Ceritakan atau pilih gejala Anda di sebelah kiri untuk mulai mengecek.';
@@ -70,7 +88,7 @@
                     else if (u === 'Sedang') urgCard.classList.add('medium');
                     else urgCard.classList.add('low');
 
-                    urgTitle.textContent = `Mengarah ke ${top.diagnosis}`;
+                    urgTitle.textContent = `Kecocokan tertinggi: ${top.diagnosis}`;
                     urgSub.textContent = u === 'Tinggi'
                         ? 'Disarankan segera periksa ke dokter/IGD.'
                         : (u === 'Sedang' ? 'Pantau gejala & konsultasikan bila berlanjut.' : 'Dapat ditangani mandiri dengan istirahat.');

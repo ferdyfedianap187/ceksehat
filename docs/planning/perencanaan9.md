@@ -1,61 +1,48 @@
 # Perencanaan 9: Menjelaskan Angka Persentase dengan Jujur
 
-## Masalahnya
-
-Model Naive Bayes memberi skor pada 8 kondisi, lalu skor tersebut diubah menjadi persentase dengan jumlah akhir 100%. Persentase itu mudah disangka sebagai peluang seseorang terkena penyakit, padahal data yang digunakan hanya 48 contoh simulasi.
-
-Saat belum ada gejala, aplikasi sekarang menampilkan 0% di grafik awal. Itu hanya cara tampilan. Setelah pengguna memberi gejala, angka yang dihitung model tetap merupakan hasil perbandingan dengan data latihan, bukan kepastian medis.
-
 ## Tujuan
 
-Membuat pengguna paham apa arti angka, kapan angka belum layak ditampilkan, dan kapan aplikasi perlu mengatakan bahwa informasi belum cukup.
+Menampilkan angka hanya setelah pengguna memasukkan gejala dan menjelaskan bahwa angka itu membandingkan pola keluhan dengan contoh latihan simulasi. Angka tersebut bukan peluang seseorang terkena penyakit, bukan diagnosis, dan bukan ukuran akurasi medis.
 
-## Rancangan Perbaikan
+## Perubahan yang Diterapkan
 
-1. Gunakan istilah **“kecocokan dengan data simulasi”**, bukan “peluang terkena penyakit”.
-2. Tampilkan keadaan awal tanpa skor penyakit: ajak pengguna memasukkan gejala.
-3. Setelah ada gejala, tampilkan skor hanya bersama penjelasan bahwa angka membandingkan pola dengan contoh simulasi.
-4. Jika dua atau lebih kondisi mendapat skor yang berdekatan, katakan bahwa hasil belum jelas. Jangan menulis satu kondisi seolah-olah pasti.
-5. Jika data atau gejala belum cukup, minta informasi tambahan atau katakan bahwa sistem belum bisa membandingkan dengan baik.
-6. Jangan menyebut skor sebagai “akurasi”, “risiko pribadi”, atau peluang nyata.
-7. Evaluasi apakah skor dapat dipercaya memakai kumpulan uji yang sesuai. Kalibrasi tidak dapat dibuktikan hanya dengan data yang sama dengan data latihan.
+- Sebelum pengguna memasukkan atau memilih gejala, grafik menampilkan ajakan untuk memasukkan gejala. Nama kondisi, batang grafik, dan persentase belum ditampilkan.
+- Sesudah ada input, grafik menunjukkan lima skor tertinggi. Keterangan tepat di bawah grafik menyebut bahwa skor membandingkan pola dengan contoh latihan, bukan peluang medis atau diagnosis.
+- Istilah di kartu hasil diseragamkan menjadi **kecocokan tertinggi pada data simulasi**. Label seperti “Kecocokan Tinggi” dihapus karena sebelumnya memakai batas angka yang belum diuji.
+- Kartu hasil dan kartu “Belum Cukup Data” menjelaskan arti angka dekat dengan skor yang ditampilkan.
+- Hasil tidak dikerucutkan jika jumlah gejala yang dimasukkan kurang dari dua atau dua skor tertinggi tampil sama setelah dibulatkan satu angka desimal.
+- Ambang selisih skor tertentu tidak dipakai. Data simulasi yang ada belum cukup untuk membuktikan batas “dekat” yang bermakna. Nilai seri hanya berarti tampilan model tidak menunjukkan pembedaan.
+- Judul kartu urgensi memakai “Kecocokan tertinggi”, bukan kalimat yang terdengar seperti kepastian.
 
-## Contoh Teks
+## Berkas yang Berubah
 
-**Sebelum ada gejala:**
+- `js/ui/live-dashboard.js`: tampilan kosong dan daftar skor setelah input.
+- `js/ui/result-card.js`: penjelasan skor pada kartu hasil dan penghapusan label tingkat kecocokan yang memakai ambang tidak tervalidasi.
+- `js/core/state.js`: kondisi hasil belum cukup menggunakan jumlah input minimum dan seri skor yang terlihat.
+- `index.html` dan `css/live-dashboard.css`: teks serta tampilan keadaan awal.
+- `tests/score-display.test.js`: pemeriksaan grafik kosong, grafik berisi skor, dan seri.
 
-> Masukkan atau pilih gejala dulu untuk melihat kecocokan dengan contoh simulasi.
+## Cara Memeriksa
 
-**Sesudah ada gejala:**
+```powershell
+node tests/score-display.test.js
+```
 
-> Angka ini menunjukkan kecocokan dengan contoh latihan CekSehat. Angka ini bukan peluang medis atau diagnosis.
+Pemeriksaan ini memastikan bahwa:
 
-**Jika hasil berdekatan:**
+- saat belum ada input, tidak ada angka persentase dan pengguna mendapat petunjuk;
+- setelah ada input, skor tampil bersama keterangan yang sesuai;
+- dua skor teratas yang sama ditandai belum jelas;
+- tidak ada ambang selisih persentase yang dibuat tanpa dasar evaluasi.
 
-> Beberapa kondisi memiliki kecocokan yang mirip. Informasi yang ada belum cukup untuk membedakannya.
+## Daftar Pekerjaan
 
-## Berkas yang Mungkin Berubah
+- [x] Tinjau tampilan persentase di grafik langsung, kartu hasil, dan kartu hasil yang belum jelas.
+- [x] Samakan istilah dan penjelasan skor.
+- [x] Hindari membuat ambang “hasil dekat” tanpa evaluasi yang mendukung.
+- [x] Uji keadaan kosong, input, dan skor seri.
+- [ ] Minta orang lain membaca keterangan angka dan menjelaskan kembali artinya. Pemeriksaan langsung oleh pembaca lain belum dilakukan.
 
-| Berkas | Perubahan |
-|---|---|
-| `js/core/naive-bayes.js` | Pastikan cara menghitung dan nama skor sesuai maknanya. |
-| `js/ui/live-dashboard.js` | Tampilkan keadaan awal dan skor saat ada masukan. |
-| `js/ui/result-card.js` | Jelaskan skor dan hasil yang tidak pasti. |
-| `css/` | Rapikan tampilan kosong atau pesan belum cukup. |
-| `tests/` | Uji keadaan awal, hasil berdekatan, dan hasil setelah input. |
+## Batas Penggunaan
 
-## Kriteria Selesai
-
-- Tidak ada angka yang tampak seperti hasil penyakit sebelum pengguna memasukkan gejala.
-- Penjelasan skor terlihat dekat dengan skor.
-- Hasil yang mirip atau belum cukup data tidak dipaksa menjadi kesimpulan pasti.
-- Pengujian mencakup keadaan kosong dan beberapa contoh input.
-- Tidak ada klaim peluang medis tanpa evaluasi dan data yang mendukung.
-
-## Langkah Berikutnya
-
-- [ ] Tinjau semua tempat aplikasi menampilkan persentase.
-- [ ] Samakan istilah yang dipakai di grafik, kartu hasil, dan penjelasan.
-- [ ] Tentukan batas untuk menampilkan pesan “hasil belum jelas” berdasarkan evaluasi, bukan tebakan.
-- [ ] Uji tampilan tanpa gejala, dengan gejala, dan saat hasil berdekatan.
-- [ ] Minta orang lain membaca penjelasan dan menyampaikan arti angka menurut mereka.
+Model dan data latihan CekSehat masih berupa simulasi. Uji urutan penyakit di Perencanaan 7 juga menggunakan contoh simulasi buatan, sehingga tidak dapat dipakai untuk mengkalibrasi peluang medis. Sampai ada data evaluasi yang layak, persentase harus dijelaskan sebagai perbandingan internal dengan contoh latihan saja.

@@ -6,6 +6,8 @@
             chipsVisible: true,
             confirmedSymptoms: new Set(),
             deniedSymptoms: new Set(),
+            uncertainSymptoms: new Set(),
+            safetyAlertActive: false,
             followUpQueue: [],
             followUpCount: 0,
             maxFollowUps: 3,
@@ -31,12 +33,16 @@
             if (totalActive < 2 || !results || results.length === 0) return true;
             const top = results[0].percentage;
             const second = results.length > 1 ? results[1].percentage : 0;
-            return top < 30 || top - second < 5;
+            // Avoid unsupported score cutoffs. A rounded tie means the current
+            // model does not show a difference between the leading candidates.
+            return top === second;
         }
 
         function resetConsultation() {
             state.confirmedSymptoms.clear();
             state.deniedSymptoms.clear();
+            state.uncertainSymptoms.clear();
+            state.safetyAlertActive = false;
             state.followUpQueue = [];
             state.followUpCount = 0;
             state.phase = 'INITIAL';

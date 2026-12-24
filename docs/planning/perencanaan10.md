@@ -1,70 +1,68 @@
 # Perencanaan 10: Memahami Kalimat Pengguna dengan Lebih Luas
 
-## Masalahnya
-
-Pembaca teks sekarang memakai daftar kata, variasi kata, penyangkalan, dan pencocokan typo. Ini mudah dilihat dan cocok untuk awal tugas, tetapi tidak benar-benar memahami semua kalimat seperti ChatGPT. Kalimat yang memakai ungkapan baru atau membahas banyak hal sekaligus masih bisa salah dibaca.
-
 ## Tujuan
 
-Memilih cara yang aman dan bisa dijelaskan untuk memahami kalimat baru tentang 16 gejala. Chatbot hanya boleh mengeluarkan label gejala yang ada di aplikasi. Ia tidak boleh mengarang gejala, diagnosis, atau saran medis.
+Menentukan langkah yang realistis untuk membaca kalimat baru tentang 16 gejala tanpa menambah label sendiri, salah membaca penyangkalan, atau membocorkan keluhan pengguna.
 
-## Pilihan yang Perlu Dibandingkan
+## Hasil Pemeriksaan Model Lokal
 
-### Pilihan A — Model klasifikasi lokal
+Perencanaan 8 sudah membandingkan Naive Bayes teks lokal dengan pembaca aturan saat ini pada 40 kalimat uji yang sama. Aturan saat ini cocok dengan 40/40 contoh tersebut. Model lokal cocok dengan 25/40, salah membaca semua 4 contoh penyangkalan, dan mengeluarkan gejala pada 1 dari 4 kalimat kosong. Keduanya diuji dengan data simulasi buatan proyek, jadi hasil ini bukan bukti untuk percakapan pasien.
 
-Model dilatih dari kumpulan kalimat berlabel, kemudian dijalankan bersama aplikasi. Kelebihan: bisa berjalan tanpa mengirim keluhan ke layanan luar. Kekurangan: perlu cukup contoh yang beragam dan cara memasang model di browser.
+Karena hasil model lokal lebih rendah, model itu belum dipakai sebagai pengganti pembaca di aplikasi. Menambah model lokal saat ini justru akan menurunkan hasil pada kumpulan uji yang tersedia.
 
-### Pilihan B — Model bahasa melalui server
+## Keputusan untuk Aplikasi Saat Ini
 
-Kalimat dikirim ke server yang memanggil layanan model bahasa. Server meminta jawaban dalam bentuk label terbatas, misalnya gejala positif, gejala negatif, dan bagian yang tidak dimengerti. Kelebihan: dapat memahami susunan bahasa yang jauh lebih beragam. Kekurangan: perlu internet, biaya, server, perlindungan data, serta pengujian respons.
+- Aplikasi utama tetap berjalan lokal/offline dengan aturan yang ada dan pemeriksaan tanda bahaya terpisah.
+- Tidak ada penyedia model bahasa yang dipilih atau dipanggil dari browser.
+- Perencanaan ini belum mengirim teks keluhan ke layanan luar. Penyedia, biaya, pemberitahuan privasi, tujuan pemrosesan, masa penyimpanan, dan cara mendapat izin belum ditentukan. Kunci API juga tidak boleh ditaruh di browser.
+- Penghubung ke layanan luar baru bisa dipertimbangkan setelah hal-hal privasi dan penggunaan tersebut diputuskan oleh pemilik aplikasi. Sampai itu ada, prototipe hanya menyiapkan bentuk jawaban dan pemeriksaannya.
 
-Jangan menaruh kunci API di JavaScript browser karena pengguna dapat melihatnya. Jangan mengirim teks keluhan ke layanan luar sebelum cara penggunaan, pemberitahuan privasi, dan izin yang dibutuhkan ditentukan.
+## Kontrak Jawaban Prototipe
 
-## Alur yang Aman
+`js/core/symptom-response-contract.js` memeriksa bentuk jawaban sebelum label bisa dipakai. Format yang diterima hanya:
 
-1. Minta model hanya memilih dari daftar 16 `key` gejala yang tersedia.
-2. Minta model membedakan gejala yang dialami, disangkal, dan tidak jelas.
-3. Jika kalimat tidak jelas, model harus meminta penjelasan; jangan menebak.
-4. Validasi jawaban agar label yang tidak dikenal dibuang atau ditolak.
-5. Jalankan pemeriksaan tanda bahaya dengan aturan yang bisa diperiksa, terpisah dari tebakan model.
-6. Kirim hanya data seperlunya dan jangan menyimpan identitas atau riwayat keluhan tanpa kebutuhan yang jelas.
-7. Bandingkan model baru dengan aturan lama pada kumpulan uji yang sama.
+```json
+{
+  "positive": ["demam"],
+  "negative": ["batuk"],
+  "needsClarification": false,
+  "clarificationQuestion": null
+}
+```
 
-## Tahapan Pekerjaan
+Aturannya:
 
-- Selesaikan pengumpulan dan pemeriksaan contoh kalimat pada Perencanaan 8.
-- Tentukan apakah model lokal cukup atau model melalui server memang diperlukan.
-- Buat rancangan teknis kecil dan hitung kebutuhan biaya serta koneksi.
-- Buat prototipe yang hanya mengubah teks menjadi label gejala.
-- Uji penyangkalan, kalimat ambigu, typo, pertanyaan tentang penyakit, dan kalimat tanpa gejala.
-- Periksa apakah jawaban model selalu mengikuti bentuk data yang diizinkan.
-- Minta pembimbing meninjau privasi, batas kesehatan, dan penjelasan penggunaan.
-- Baru pertimbangkan menghubungkan prototipe ke aplikasi utama.
+- `positive` dan `negative` hanya boleh berisi `key` gejala yang sudah ada di `features.js`.
+- Satu gejala tidak boleh sekaligus positif dan negatif.
+- Jika kalimat tidak jelas, jawaban boleh berisi dua daftar kosong, tetapi harus meminta klarifikasi dengan pertanyaan singkat.
+- Bidang tambahan seperti nama penyakit, tingkat risiko, atau saran medis ditolak.
+- Label tidak dikenal, duplikat, struktur rusak, atau jawaban kosong tanpa pertanyaan klarifikasi ditolak seluruhnya.
+- Pemeriksaan tanda bahaya tetap menjadi tanggung jawab aturan yang terpisah di `text-extraction.js`.
 
-## Berkas yang Mungkin Berubah
+Modul ini adalah prototipe validasi kontrak, bukan konektor model bahasa. Tidak ada data yang dikirim melalui jaringan.
 
-| Berkas | Perubahan |
-|---|---|
-| `js/core/text-extraction.js` | Menjadi pembanding atau mengirim teks ke modul yang dipilih. |
-| `js/data/features.js` | Menyediakan daftar gejala yang boleh dipilih model. |
-| Berkas server baru | Hanya diperlukan jika memakai layanan model bahasa; simpan kunci rahasia di server. |
-| `tests/` | Uji label, penyangkalan, input tak dikenal, dan bentuk jawaban model. |
-| `README.md` | Jelaskan cara kerja, koneksi, dan batas pemakaian. |
+## Pemeriksaan
 
-## Kriteria Selesai
+Jalankan:
 
-- Model tidak dapat menambahkan label gejala di luar daftar CekSehat.
-- Kalimat ambigu atau di luar cakupan menghasilkan permintaan penjelasan atau jawaban belum ditemukan.
-- Gejala yang disangkal tidak keluar sebagai gejala aktif.
-- Kunci API tidak tersimpan di kode browser.
-- Risiko privasi, biaya, koneksi, serta batas kesehatan sudah ditinjau sebelum dipakai.
-- Model baru terbukti lebih baik pada contoh uji yang belum dipakai untuk membuatnya.
+```powershell
+node tests/symptom-response-contract.test.js
+```
 
-## Langkah Berikutnya
+Tes memeriksa label yang sah, label di luar daftar, penyangkalan yang bertentangan, input ambigu, jawaban kosong, dan bidang tambahan. Tes pembacaan aturan lama tetap ada di `tests/text-extraction.test.js`.
 
-- [ ] Lengkapi dan periksa data kalimat berlabel.
-- [ ] Bandingkan model lokal dan layanan server dari sisi kebutuhan proyek.
-- [ ] Tentukan format jawaban gejala yang dibatasi.
-- [ ] Buat prototipe terpisah sebelum mengubah aplikasi utama.
-- [ ] Uji keselamatan dan privasi.
-- [ ] Putuskan berdasarkan hasil uji, biaya, dan kemampuan merawat sistem.
+## Status Pekerjaan
+
+- [x] Periksa dan gunakan hasil uji model lokal dari Perencanaan 8.
+- [x] Putuskan aplikasi utama tetap lokal/offline untuk saat ini.
+- [x] Tentukan format jawaban yang dibatasi pada gejala positif, negatif, dan permintaan klarifikasi.
+- [x] Buat prototipe pemeriksa jawaban yang terpisah dari aplikasi utama.
+- [x] Uji label, penyangkalan yang saling bertentangan, input kosong/tidak jelas, dan bidang terlarang.
+- [x] Pastikan pemeriksaan tanda bahaya tetap berdiri sendiri.
+- [ ] Pilih dan hubungkan penyedia model server. Belum dilakukan karena penggunaan layanan, biaya, privasi, serta izin pengiriman teks keluhan belum ditentukan.
+- [ ] Minta pembimbing meninjau privasi, batas kesehatan, dan penjelasan penggunaan sebelum prototipe jaringan dipakai.
+- [ ] Buktikan model baru lebih baik pada kumpulan uji baru yang ditinjau independen. Hasil Perencanaan 8 belum membuktikannya.
+
+## Batas dan Langkah Lanjut
+
+Kontrak jawaban yang valid hanya memastikan model mengikuti format; itu tidak menjamin label gejalanya benar. Perbandingan yang tersedia masih kecil dan simulasi. Jika nanti pemilik aplikasi ingin memakai model server, tentukan dulu siapa penyedia dan pengelolaannya, apa yang diberitahukan kepada pengguna, apakah teks keluhan boleh dikirim, serta bagaimana data ditangani. Setelah itu, buat prototipe server terpisah dan uji dengan contoh yang belum dipakai untuk menyusun model sebelum menghubungkannya ke aplikasi utama.

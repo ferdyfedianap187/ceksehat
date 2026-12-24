@@ -206,6 +206,13 @@ test('tidak mengira gejala tidak ada hanya karena keluhannya ringan', () => {
     });
 });
 
+test('lama dan perubahan keluhan tidak berubah menjadi gejala tambahan', () => {
+    assert.deepEqual(readSymptoms('batuk sudah tiga hari dan makin berat'), {
+        positive: ['batuk'],
+        negative: []
+    });
+});
+
 test('data contoh punya label valid dan setiap gejala punya 10 contoh', () => {
     const rows = corpusLines.slice(1).map(readCorpusRow);
     const keys = new Set(featureDefinitions.map(feature => feature.key));

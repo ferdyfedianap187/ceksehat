@@ -62,6 +62,9 @@ node tests/text-extraction.test.js
 
 Contoh kalimat simulasi dan labelnya disimpan di `tests/data/symptom-examples.csv`. Saat tes berjalan, ringkasan menunjukkan hasil pada kalimat uji yang dipisahkan dari contoh pengembangan.
 Percobaan Naive Bayes teks dapat dibandingkan dengan aturan pembaca gejala memakai `node tests/symptom-model-comparison.test.js`. Model itu belum dipakai aplikasi karena hasil uji simulasi dan penanganan penyangkalannya lebih buruk daripada aturan saat ini; rincian ada di [`docs/planning/perencanaan8.md`](docs/planning/perencanaan8.md).
+Perubahan tampilan skor dapat diperiksa dengan `node tests/score-display.test.js`; makna dan batas angkanya dijelaskan di [`docs/planning/perencanaan9.md`](docs/planning/perencanaan9.md).
+Kontrak jawaban terbatas untuk prototipe model gejala diperiksa dengan `node tests/symptom-response-contract.test.js`. Ini hanya memvalidasi struktur dan label; belum ada teks keluhan yang dikirim ke layanan luar.
+Alur pertanyaan lanjutan diperiksa dengan `node tests/follow-up.test.js`; pilihan “Tidak yakin” dan perlakuan tanda bahaya dijelaskan di [`docs/planning/perencanaan11.md`](docs/planning/perencanaan11.md).
 Untuk mengukur urutan tebakan kondisi pada contoh simulasi terpisah, jalankan `node tests/disease-ranking.test.js`. Batas dan hasil uji dicatat di [`docs/planning/perencanaan7.md`](docs/planning/perencanaan7.md).
 Variasi gejala dari dataset Indonesia yang diterapkan dan batas lisensinya dicatat di [`docs/planning/penerapan-dataset-indonesian-medical-ner.md`](docs/planning/penerapan-dataset-indonesian-medical-ner.md).
 

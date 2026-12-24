@@ -285,8 +285,8 @@
 
             const { positives, negatives } = extractSymptomsWithNegation(raw);
             const safetyAlerts = extractSafetyAlerts(raw);
-            positives.forEach(k => { state.confirmedSymptoms.add(k); state.deniedSymptoms.delete(k); });
-            negatives.forEach(k => { state.deniedSymptoms.add(k); state.confirmedSymptoms.delete(k); });
+            positives.forEach(k => { state.confirmedSymptoms.add(k); state.deniedSymptoms.delete(k); state.uncertainSymptoms.delete(k); });
+            negatives.forEach(k => { state.deniedSymptoms.add(k); state.confirmedSymptoms.delete(k); state.uncertainSymptoms.delete(k); });
 
             let html = raw ? `<p>${escapeHtml(raw)}</p>` : `<p>Saya mengirimkan gejala yang dipilih:</p>`;
             if (state.confirmedSymptoms.size > 0 || state.deniedSymptoms.size > 0) {
@@ -302,6 +302,16 @@
             });
             input.value = '';
             renderSymptomChips();
+            if (safetyAlerts.length > 0) {
+                state.safetyAlertActive = true;
+                state.phase = 'FINISHED';
+                state.followUpQueue = [];
+                document.getElementById('chipsWrapper').classList.add('hidden');
+                setInputEnabled(false);
+                updateLiveDashboard();
+                addSystemMessage('<p>Saya hentikan pertanyaan skrining agar Anda bisa mengikuti arahan keselamatan di atas terlebih dahulu.</p>');
+                return;
+            }
             updateLiveDashboard();
 
             if (raw && positives.size === 0 && negatives.size === 0) {

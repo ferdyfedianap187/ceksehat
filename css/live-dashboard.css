@@ -161,6 +161,10 @@
             gap: 11px;
         }
 
+        .prob-empty {
+            line-height: 1.5;
+        }
+
         .data-note {
             margin-top: 10px;
             color: var(--text-muted);

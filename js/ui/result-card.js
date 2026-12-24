@@ -10,12 +10,6 @@
             renderResultCard(results);
         }
 
-        function getConfidenceLabel(pct) {
-            if (pct >= 65) return 'Kecocokan Tinggi';
-            if (pct >= 35) return 'Kecocokan Sedang';
-            return 'Kecocokan Awal';
-        }
-
         function renderResultCard(results) {
             const totalActive = state.confirmedSymptoms.size + state.deniedSymptoms.size;
             if (isPredictionUncertain(results, totalActive)) {
@@ -72,19 +66,19 @@
                     <div class="result-top">
                         <div class="result-badges">
                             <span class="urgency-badge ${uClass}">Tingkat Urgensi: ${info.urgency}</span>
-                            <span class="conf-label">${getConfidenceLabel(top.percentage)}</span>
                         </div>
-                        <div class="result-eyebrow">Indikasi Utama Berdasarkan Gejala Anda</div>
+                        <div class="result-eyebrow">Kecocokan Tertinggi pada Data Simulasi</div>
                         <h3 class="result-disease">${top.diagnosis}</h3>
                         <p class="result-desc">${info.description}</p>
                         <div class="result-meter">
                             <div class="result-meter-top">
-                                <span>Kecocokan dengan Data Simulasi</span>
+                                <span>Skor perbandingan dengan contoh</span>
                                 <strong>${top.percentage.toFixed(1)}%</strong>
                             </div>
                             <div class="bar-track" style="height: 9px;">
                                 <div class="bar-fill" style="width:${Math.min(100, Math.max(5, top.percentage))}%; background-color:var(--primary);"></div>
                             </div>
+                            <p class="result-desc score-explanation">Angka ini membandingkan pola gejala dengan contoh latihan. Ini bukan peluang medis atau diagnosis.</p>
                         </div>
                     </div>
 
@@ -170,11 +164,12 @@
                         <p class="result-desc">Keluhan yang Anda sebutkan masih mirip dengan beberapa kondisi sekaligus.</p>
                     </div>
                     <div class="result-body">
+                        <p class="result-desc">Angka di bawah hanya membandingkan pola gejala dengan contoh simulasi. Angka ini bukan peluang medis atau diagnosis.</p>
                         <div>
-                            <div class="block-title">3 kemungkinan terdekat</div>
+                            <div class="block-title">3 kecocokan teratas</div>
                             <div class="uncertain-candidates">${candidates}</div>
                         </div>
-                        <p class="result-desc">Persentase hanya membandingkan gejala dengan contoh simulasi, bukan peluang medis. Periksa ke tenaga kesehatan bila keluhan mengganggu atau memberat, atau mulai ulang dengan menambahkan gejala lain yang dirasakan.</p>
+                        <p class="result-desc">Periksa ke tenaga kesehatan bila keluhan mengganggu atau memberat. Anda juga bisa mulai ulang dan menambahkan gejala lain yang dirasakan.</p>
                         <div class="result-actions">
                             <button type="button" class="btn btn-secondary" onclick="resetConsultation()">Mulai Konsultasi Baru</button>
                             <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak / Simpan Ringkasan (PDF)</button>
