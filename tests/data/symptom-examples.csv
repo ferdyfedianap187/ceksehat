@@ -1,0 +1,220 @@
+text,positive_symptoms,negative_symptoms,split,source_type,note
+saya demam,demam,,train,simulasi,ucapan singkat
+demam saya tinggi,demam,,train,simulasi,formal
+badan saya terasa panas,demam,,train,simulasi,bahasa sehari-hari
+aku lagi meriang,demam,,train,simulasi,bahasa sehari-hari
+suhu tubuh saya meningkat,demam,,train,simulasi,formal
+badan panas dingin,demam,,train,simulasi,bahasa sehari-hari
+saya menggigil sejak tadi,demam,,train,simulasi,formal
+febris sejak kemarin,demam,,train,simulasi,istilah formal
+demamnya belum turun,demam,,train,simulasi,akhiran percakapan
+suhu badan naik sejak pagi,demam,,train,simulasi,susunan berbeda
+saya pilek,flu,,train,simulasi,ucapan singkat
+hidung saya tersumbat,flu,,train,simulasi,formal
+hidungku mampet,flu,,train,simulasi,akhiran percakapan
+aku lagi ingusan,flu,,train,simulasi,bahasa sehari-hari
+hidung saya berair,flu,,train,simulasi,formal
+ingus keluar terus,flu,,train,simulasi,bahasa sehari-hari
+rinorea sejak tadi,flu,,train,simulasi,istilah formal
+hidung terasa mampet,flu,,train,simulasi,susunan berbeda
+hidung meler dari pagi,flu,,train,simulasi,bahasa sehari-hari
+saya pilek dan hidung tersumbat,flu,,train,simulasi,dua ungkapan
+saya batuk,batuk,,train,simulasi,ucapan singkat
+batuk kering sejak tadi,batuk,,train,simulasi,formal
+saya batuk berdahak,batuk,,train,simulasi,formal
+aku batuk-batuk terus,batuk,,train,simulasi,bahasa sehari-hari
+batuknya belum berhenti,batuk,,train,simulasi,akhiran percakapan
+saya mengalami batuk,batuk,,train,simulasi,formal
+batuk saya cukup sering,batuk,,train,simulasi,keterangan tingkat
+pasien mengeluh batuk,batuk,,train,simulasi,formal
+aku batuk dari kemarin,batuk,,train,simulasi,susunan berbeda
+batuknya agak parah,batuk,,train,simulasi,akhiran dan tingkat
+saya sakit tenggorokan,sakit_tenggorokan,,train,simulasi,formal
+tenggorokan saya sakit,sakit_tenggorokan,,train,simulasi,susunan berbeda
+nyeri saat menelan,sakit_tenggorokan,,train,simulasi,formal
+aku sakit kalau menelan,sakit_tenggorokan,,train,simulasi,bahasa sehari-hari
+suara saya serak,sakit_tenggorokan,,train,simulasi,formal
+tenggorokanku terasa nyeri,sakit_tenggorokan,,train,simulasi,akhiran percakapan
+radang tenggorokan,sakit_tenggorokan,,train,simulasi,istilah umum
+nyeri telan sejak pagi,sakit_tenggorokan,,train,simulasi,istilah ringkas
+tenggorokan aku sakit banget,sakit_tenggorokan,,train,simulasi,bahasa sehari-hari
+sakit saat menelan makanan,sakit_tenggorokan,,train,simulasi,susunan berbeda
+saya sesak napas,sesak_napas,,train,simulasi,formal
+napas saya terasa berat,sesak_napas,,train,simulasi,formal
+aku ngos-ngosan,sesak_napas,,train,simulasi,bahasa sehari-hari
+saya susah bernapas,sesak_napas,,train,simulasi,bahasa sehari-hari
+napas terasa pendek,sesak_napas,,train,simulasi,formal
+dada berat saat bernapas,sesak_napas,,train,simulasi,formal
+pasien mengalami dispnea,sesak_napas,,train,simulasi,istilah formal
+aku megap-megap setelah jalan,sesak_napas,,train,simulasi,bahasa sehari-hari
+saya sulit mengambil napas,sesak_napas,,train,simulasi,susunan berbeda
+napasku terasa sesak,sesak_napas,,train,simulasi,akhiran percakapan
+badan saya pegal,nyeri_otot,,train,simulasi,bahasa sehari-hari
+otot terasa nyeri,nyeri_otot,,train,simulasi,formal
+saya pegal-pegal,nyeri_otot,,train,simulasi,bahasa sehari-hari
+badan terasa linu,nyeri_otot,,train,simulasi,bahasa sehari-hari
+sendi saya sakit,nyeri_otot,,train,simulasi,susunan berbeda
+saya mengalami mialgia,nyeri_otot,,train,simulasi,istilah formal
+otot terasa sakit semua,nyeri_otot,,train,simulasi,bahasa sehari-hari
+nyeri pada persendian,nyeri_otot,,train,simulasi,formal
+badan aku pegal banget,nyeri_otot,,train,simulasi,bahasa sehari-hari
+sendi terasa ngilu,nyeri_otot,,train,simulasi,bahasa sehari-hari
+saya sakit kepala,sakit_kepala,,train,simulasi,formal
+kepala saya pusing,sakit_kepala,,train,simulasi,susunan berbeda
+aku mumet dari tadi,sakit_kepala,,train,simulasi,bahasa sehari-hari
+kepala terasa nyeri,sakit_kepala,,train,simulasi,formal
+saya pening,sakit_kepala,,train,simulasi,istilah umum
+kepala berdenyut-denyut,sakit_kepala,,train,simulasi,bahasa sehari-hari
+pasien mengeluh cephalgia,sakit_kepala,,train,simulasi,istilah formal
+kepalaku terasa sakit,sakit_kepala,,train,simulasi,akhiran percakapan
+kepala aku sakit banget,sakit_kepala,,train,simulasi,bahasa sehari-hari
+nyeri di bagian kepala,sakit_kepala,,train,simulasi,susunan berbeda
+saya merasa mual,mual_muntah,,train,simulasi,formal
+aku eneg setelah makan,mual_muntah,,train,simulasi,bahasa sehari-hari
+saya ingin muntah,mual_muntah,,train,simulasi,formal
+pasien mengalami nausea,mual_muntah,,train,simulasi,istilah formal
+aku muntah dua kali,mual_muntah,,train,simulasi,bahasa sehari-hari
+perut terasa mual,mual_muntah,,train,simulasi,bahasa sehari-hari
+terjadi emesis sejak pagi,mual_muntah,,train,simulasi,istilah formal
+saya enek dan muntah,mual_muntah,,train,simulasi,dua ungkapan
+rasanya mau muntah,mual_muntah,,train,simulasi,bahasa sehari-hari
+saya mual-mual,mual_muntah,,train,simulasi,ucapan sehari-hari
+ulu hati saya nyeri,nyeri_ulu_hati,,train,simulasi,formal
+perut bagian atas terasa perih,nyeri_ulu_hati,,train,simulasi,formal
+maag saya kambuh,nyeri_ulu_hati,,train,simulasi,bahasa sehari-hari
+asam lambung saya naik,nyeri_ulu_hati,,train,simulasi,bahasa sehari-hari
+lambung terasa panas,nyeri_ulu_hati,,train,simulasi,bahasa sehari-hari
+saya mengalami heartburn,nyeri_ulu_hati,,train,simulasi,istilah formal
+nyeri pada ulu hati,nyeri_ulu_hati,,train,simulasi,formal
+perut atas terasa sakit,nyeri_ulu_hati,,train,simulasi,susunan berbeda
+ulu hati aku perih,nyeri_ulu_hati,,train,simulasi,bahasa sehari-hari
+asam lambung terasa naik,nyeri_ulu_hati,,train,simulasi,susunan berbeda
+saya diare,diare,,train,simulasi,formal
+aku mencret dari tadi,diare,,train,simulasi,bahasa sehari-hari
+buang air besar saya cair,diare,,train,simulasi,formal
+feses terlihat encer,diare,,train,simulasi,formal
+pasien mengalami diare akut,diare,,train,simulasi,istilah formal
+aku bolak-balik ke kamar mandi,diare,,train,simulasi,bahasa sehari-hari
+BAB cair beberapa kali,diare,,train,simulasi,formal
+tinja saya cair,diare,,train,simulasi,formal
+mencret-mencret sejak kemarin,diare,,train,simulasi,bahasa sehari-hari
+sering buang air besar encer,diare,,train,simulasi,susunan berbeda
+saya sakit perut,nyeri_perut,,train,simulasi,formal
+perut aku nyeri,nyeri_perut,,train,simulasi,bahasa sehari-hari
+perut terasa kram,nyeri_perut,,train,simulasi,formal
+perut saya kembung,nyeri_perut,,train,simulasi,bahasa sehari-hari
+aku mulas sejak tadi,nyeri_perut,,train,simulasi,bahasa sehari-hari
+perut terasa melilit,nyeri_perut,,train,simulasi,bahasa sehari-hari
+saya mengalami nyeri abdomen,nyeri_perut,,train,simulasi,istilah formal
+perut terasa begah,nyeri_perut,,train,simulasi,bahasa sehari-hari
+perut saya sakit setelah makan,nyeri_perut,,train,simulasi,susunan berbeda
+perutku kram,nyeri_perut,,train,simulasi,akhiran percakapan
+muncul bintik merah di kulit,bintik_merah,,train,simulasi,formal
+kulit saya ruam,bintik_merah,,train,simulasi,formal
+ada bercak merah di lengan,bintik_merah,,train,simulasi,susunan berbeda
+kulitku berbintik merah,bintik_merah,,train,simulasi,akhiran percakapan
+aku muncul ruam merah,bintik_merah,,train,simulasi,bahasa sehari-hari
+terdapat erupsi kulit,bintik_merah,,train,simulasi,istilah formal
+bintik-bintik merah menyebar,bintik_merah,,train,simulasi,formal
+ada bintik di badan,bintik_merah,,train,simulasi,bahasa sehari-hari
+kulit saya muncul bercak merah,bintik_merah,,train,simulasi,susunan berbeda
+tubuhku ada ruam,bintik_merah,,train,simulasi,akhiran percakapan
+lidah saya tampak putih,lidah_kotor,,train,simulasi,formal
+lidahku kotor,lidah_kotor,,train,simulasi,akhiran percakapan
+lidah terasa pahit,lidah_kotor,,train,simulasi,bahasa sehari-hari
+ada lapisan putih di lidah,lidah_kotor,,train,simulasi,formal
+lidah tampak berselaput,lidah_kotor,,train,simulasi,formal
+permukaan lidah saya putih,lidah_kotor,,train,simulasi,susunan berbeda
+lidah terasa tidak bersih,lidah_kotor,,train,simulasi,bahasa sehari-hari
+lidah saya kotor sejak pagi,lidah_kotor,,train,simulasi,formal
+lidahnya berlapis putih,lidah_kotor,,train,simulasi,akhiran percakapan
+ada selaput putih pada lidah,lidah_kotor,,train,simulasi,susunan berbeda
+saya bersin-bersin,bersin,,train,simulasi,formal
+aku bersin terus,bersin,,train,simulasi,bahasa sehari-hari
+hidung terasa gatal,bersin,,train,simulasi,bahasa sehari-hari
+mata saya gatal,bersin,,train,simulasi,formal
+saya sering bersin,bersin,,train,simulasi,formal
+bersin berkali-kali sejak pagi,bersin,,train,simulasi,susunan berbeda
+pasien mengalami bersin berulang,bersin,,train,simulasi,formal
+hidungku gatal dan bersin,bersin,,train,simulasi,akhiran percakapan
+aku bersin-bersin dari tadi,bersin,,train,simulasi,bahasa sehari-hari
+mata dan hidung terasa gatal,bersin,,train,simulasi,dua ungkapan
+saya tidak bisa mencium bau,hilang_penciuman,,train,simulasi,formal
+indra penciuman saya hilang,hilang_penciuman,,train,simulasi,formal
+aku tidak bisa membaui makanan,hilang_penciuman,,train,simulasi,bahasa sehari-hari
+terjadi anosmia,hilang_penciuman,,train,simulasi,istilah formal
+makanan terasa hambar,hilang_penciuman,,train,simulasi,bahasa sehari-hari
+penciuman saya berkurang,hilang_penciuman,,train,simulasi,formal
+saya kehilangan kemampuan mencium,hilang_penciuman,,train,simulasi,susunan berbeda
+bau tidak tercium oleh saya,hilang_penciuman,,train,simulasi,susunan berbeda
+hidung tidak dapat mengenali bau,hilang_penciuman,,train,simulasi,formal
+saya tidak bisa mengecap rasa,hilang_penciuman,,train,simulasi,bahasa sehari-hari
+badan saya lemas,lemas,,train,simulasi,formal
+aku capek sekali,lemas,,train,simulasi,bahasa sehari-hari
+saya merasa letih,lemas,,train,simulasi,formal
+tubuh terasa lesu,lemas,,train,simulasi,formal
+aku loyo sejak tadi,lemas,,train,simulasi,bahasa sehari-hari
+saya tidak bertenaga,lemas,,train,simulasi,formal
+pasien mengalami fatigue,lemas,,train,simulasi,istilah formal
+badan terasa lunglai,lemas,,train,simulasi,bahasa sehari-hari
+tenaga saya rasanya habis,lemas,,train,simulasi,bahasa sehari-hari
+aku kecapekan banget,lemas,,train,simulasi,bahasa sehari-hari
+saya nggak batuk,,batuk,train,simulasi,negasi setelah gejala
+batuk saya tidak ada,,batuk,train,simulasi,negasi setelah gejala
+saya tidak mengalami demam,,demam,train,simulasi,negasi sebelum gejala
+pilek juga nggak,,flu,train,simulasi,negasi setelah gejala
+aku tidak sesak napas,,sesak_napas,train,simulasi,negasi sebelum gejala
+tidak ada mual,,mual_muntah,train,simulasi,negasi sebelum gejala
+batuk tidak parah,batuk,,train,simulasi,gejala ada namun ringan
+kepala aku nggak sakit,,sakit_kepala,train,simulasi,negasi setelah keluhan
+saya tidak pilek,,flu,train,simulasi,negasi sebelum gejala
+perut saya tidak nyeri,,nyeri_perut,train,simulasi,negasi setelah bagian tubuh
+cuaca hari ini panas,,,train,simulasi,bukan keluhan tubuh
+besok saya pergi ke kampus,,,train,simulasi,bukan keluhan kesehatan
+napas saya bau,,,train,simulasi,tidak berarti sesak napas
+saya ingin membeli obat,,,train,simulasi,tidak menyebut gejala
+malaria,,,train,simulasi,nama penyakit belum tentu ada di data
+di luar sedang hujan,,,train,simulasi,bukan keluhan kesehatan
+apa arti demam berdarah,,,train,simulasi,pertanyaan tentang penyakit bukan gejala yang dialami
+hari ini saya belajar,,,train,simulasi,bukan keluhan kesehatan
+demam saya masih tinggi,demam,,test,simulasi,contoh uji baru
+hidung berair terus,flu,,test,simulasi,contoh uji baru
+batuk-batuk dari pagi,batuk,,test,simulasi,contoh uji baru
+tenggorokan terasa nyeri,sakit_tenggorokan,,train,simulasi,contoh pengembangan
+napas pendek sekali,sesak_napas,,test,simulasi,contoh uji baru
+otot saya pegal,nyeri_otot,,test,simulasi,contoh uji baru
+pusing sebelah,sakit_kepala,,test,simulasi,contoh uji baru
+saya mual berat,mual_muntah,,test,simulasi,contoh uji baru
+nyeri di ulu hati,nyeri_ulu_hati,,test,simulasi,contoh uji baru
+mencret terus,diare,,test,simulasi,contoh uji baru
+perut mulas,nyeri_perut,,test,simulasi,contoh uji baru
+ruam merah pada kulit,bintik_merah,,test,simulasi,contoh uji baru
+lidah putih,lidah_kotor,,test,simulasi,contoh uji baru
+bersin terus menerus,bersin,,test,simulasi,contoh uji baru
+saya kehilangan penciuman,hilang_penciuman,,test,simulasi,contoh uji baru
+loyo sekali,lemas,,test,simulasi,contoh uji baru
+saya sedang tidak demam,,demam,test,simulasi,contoh uji negasi
+batuk nggak,,batuk,test,simulasi,contoh uji negasi
+saya tidak sesak,,sesak_napas,test,simulasi,contoh uji negasi
+pilek nggak ada,,flu,test,simulasi,contoh uji negasi
+cuaca di luar panas sekali,,,test,simulasi,contoh uji tanpa gejala
+apa itu DBD,,,test,simulasi,pertanyaan nama penyakit
+saya lapar ingin makan,,,test,simulasi,bukan keluhan yang didukung
+ini tugas kuliah saya,,,test,simulasi,bukan keluhan kesehatan
+saya merasa panas dan menggigil,demam,,test,simulasi,contoh uji lanjutan
+hidung tersumbat sejak tadi,flu,,test,simulasi,contoh uji lanjutan
+saya sedang batuk,batuk,,test,simulasi,contoh uji lanjutan
+nyeri tenggorokan saat menelan,sakit_tenggorokan,,test,simulasi,contoh uji lanjutan
+napas saya terasa sesak,sesak_napas,,test,simulasi,contoh uji lanjutan
+badan terasa ngilu,nyeri_otot,,test,simulasi,contoh uji lanjutan
+kepala terasa pening,sakit_kepala,,test,simulasi,contoh uji lanjutan
+perasaan saya eneg,mual_muntah,,test,simulasi,contoh uji lanjutan
+lambung perih setelah makan,nyeri_ulu_hati,,test,simulasi,contoh uji lanjutan
+BAB encer sejak pagi,diare,,test,simulasi,contoh uji lanjutan
+perut terasa begah,nyeri_perut,,test,simulasi,contoh uji lanjutan
+bintik-bintik merah di kulit,bintik_merah,,test,simulasi,contoh uji lanjutan
+lidah terasa pahit,lidah_kotor,,test,simulasi,contoh uji lanjutan
+saya sering bersin,bersin,,test,simulasi,contoh uji lanjutan
+tidak bisa mencium bau,hilang_penciuman,,test,simulasi,contoh uji lanjutan
+saya kehabisan tenaga,lemas,,test,simulasi,contoh uji lanjutan
+suara serak sejak pagi,sakit_tenggorokan,,test,simulasi,contoh uji lanjutan

@@ -23,6 +23,22 @@ const context = vm.createContext({});
 const featureSource = fs.readFileSync(path.join(projectRoot, 'js/data/features.js'), 'utf8');
 const extractionSource = fs.readFileSync(path.join(projectRoot, 'js/core/text-extraction.js'), 'utf8');
 vm.runInContext(`${featureSource}\n${extractionSource}`, context);
+const featureDefinitions = vm.runInContext('SYMPTOM_FEATURES', context);
+const corpusLines = fs.readFileSync(path.join(projectRoot, 'tests/data/symptom-examples.csv'), 'utf8')
+    .split(/\r?\n/)
+    .filter(Boolean);
+
+function readCorpusRow(line) {
+    const [text, positive, negative, split, sourceType, note] = line.split(',');
+    return {
+        text,
+        positive: positive ? positive.split('|').filter(Boolean).sort() : [],
+        negative: negative ? negative.split('|').filter(Boolean).sort() : [],
+        split,
+        sourceType,
+        note
+    };
+}
 
 function readSymptoms(input) {
     const result = context.extractSymptomsWithNegation(input);
@@ -188,6 +204,85 @@ test('tidak mengira gejala tidak ada hanya karena keluhannya ringan', () => {
         positive: ['batuk'],
         negative: []
     });
+});
+
+test('data contoh punya label valid dan setiap gejala punya 10 contoh', () => {
+    const rows = corpusLines.slice(1).map(readCorpusRow);
+    const keys = new Set(featureDefinitions.map(feature => feature.key));
+    const counts = new Map(featureDefinitions.map(feature => [feature.key, 0]));
+    const trainCounts = new Map(featureDefinitions.map(feature => [feature.key, 0]));
+    const testCounts = new Map(featureDefinitions.map(feature => [feature.key, 0]));
+
+    assert.ok(rows.every(row => row.sourceType === 'simulasi'), 'semua contoh harus ditandai sebagai simulasi');
+    assert.ok(rows.every(row => row.split === 'train' || row.split === 'test'), 'pemisahan latihan/uji tidak valid');
+    rows.forEach(row => {
+        row.positive.forEach(key => {
+            assert.ok(keys.has(key), `label positif tidak dikenal: ${key}`);
+            counts.set(key, counts.get(key) + 1);
+            const splitCounts = row.split === 'train' ? trainCounts : testCounts;
+            splitCounts.set(key, splitCounts.get(key) + 1);
+        });
+        row.negative.forEach(key => assert.ok(keys.has(key), `label negatif tidak dikenal: ${key}`));
+    });
+    counts.forEach((count, key) => {
+        assert.ok(count >= 10, `${key} harus memiliki sedikitnya 10 contoh positif`);
+        assert.ok(trainCounts.get(key) >= 8, `${key} harus memiliki sedikitnya 8 contoh latihan`);
+        assert.ok(testCounts.get(key) >= 2, `${key} harus memiliki sedikitnya 2 contoh uji`);
+    });
+});
+
+test('aturan cocok dengan seluruh contoh uji yang dipisahkan', () => {
+    const testRows = corpusLines.slice(1).map(readCorpusRow).filter(row => row.split === 'test');
+    let truePositive = 0;
+    let falsePositive = 0;
+    let falseNegative = 0;
+    let correctRows = 0;
+    let negativeLabelsCorrect = 0;
+    let negativeLabelsTotal = 0;
+    let unknownRows = 0;
+    let unknownRowsCorrect = 0;
+    const errors = [];
+
+    testRows.forEach(row => {
+        const result = context.extractSymptomsWithNegation(row.text);
+        const predictedPositive = [...result.positives].sort();
+        const predictedNegative = [...result.negatives].sort();
+        const positiveMatched = row.positive.length === predictedPositive.length && row.positive.every((key, index) => key === predictedPositive[index]);
+        const negativeMatched = row.negative.length === predictedNegative.length && row.negative.every((key, index) => key === predictedNegative[index]);
+        const matched = positiveMatched && negativeMatched;
+        if (matched) correctRows++;
+        row.negative.forEach(key => {
+            negativeLabelsTotal++;
+            if (predictedNegative.includes(key) && !predictedPositive.includes(key)) negativeLabelsCorrect++;
+        });
+        if (row.positive.length === 0 && row.negative.length === 0) {
+            unknownRows++;
+            if (matched) unknownRowsCorrect++;
+        }
+        if (!matched) errors.push(`${row.text}: diharapkan +[${row.positive}] -[${row.negative}], didapat +[${predictedPositive}] -[${predictedNegative}]`);
+
+        row.positive.forEach(key => {
+            if (predictedPositive.includes(key)) truePositive++;
+            else falseNegative++;
+        });
+        predictedPositive.forEach(key => {
+            if (!row.positive.includes(key)) falsePositive++;
+        });
+    });
+
+    const precision = truePositive + falsePositive === 0 ? 1 : truePositive / (truePositive + falsePositive);
+    const recall = truePositive + falseNegative === 0 ? 1 : truePositive / (truePositive + falseNegative);
+    const f1 = precision + recall === 0 ? 0 : (2 * precision * recall) / (precision + recall);
+    console.log(`DATA UJI: ${correctRows}/${testRows.length} kalimat tepat; precision ${(precision * 100).toFixed(1)}%, recall ${(recall * 100).toFixed(1)}%, F1 ${(f1 * 100).toFixed(1)}%.`);
+    console.log(`PENYANGKALAN: ${negativeLabelsCorrect}/${negativeLabelsTotal} benar; input tanpa gejala: ${unknownRowsCorrect}/${unknownRows} ditolak.`);
+    assert.equal(errors.length, 0, errors.join('\n'));
+});
+
+test('jawaban untuk input yang tidak dikenali menyebut gejala dan penyakit yang belum tersedia', () => {
+    const message = context.getUnrecognizedInputMessage(false);
+    assert.match(message, /Gejala belum ditemukan/);
+    assert.match(message, /informasi penyakit itu mungkin belum tersedia/);
+    assert.match(context.getUnrecognizedInputMessage(true), /Peringatan di atas tetap perlu diperhatikan/);
 });
 
 console.log(`\nRingkasan: ${passed} lulus, ${failed} gagal.`);

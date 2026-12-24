@@ -60,8 +60,11 @@ Jika Node.js sudah terpasang, jalankan pemeriksaan kasus teks dari PowerShell:
 node tests/text-extraction.test.js
 ```
 
+Contoh kalimat simulasi dan labelnya disimpan di `tests/data/symptom-examples.csv`. Saat tes berjalan, ringkasan menunjukkan hasil pada kalimat uji yang dipisahkan dari contoh pengembangan.
+
 ## Dokumentasi perencanaan
 
 Dokumen perencanaan berada di `docs/planning/`. Rencana pengembangan data dan skrining terbaru ada di [`docs/planning/perencanaan5.md`](docs/planning/perencanaan5.md).
 Rencana perbaikan pembacaan keluhan ada di [`docs/planning/perencanaan6.md`](docs/planning/perencanaan6.md).
+Rencana agar chatbot lebih memahami beragam cara pengguna menyebut gejala ada di [`docs/planning/perencanaan7.md`](docs/planning/perencanaan7.md).
 Panduan menyimpan perubahan ke GitHub ada di [`docs/planning/panduan-commit-push.md`](docs/planning/panduan-commit-push.md).

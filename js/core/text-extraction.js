@@ -21,6 +21,7 @@
         // saling dianggap sebagai typo gejala.
         const FUZZY_BLOCKED_PAIRS = new Set([
             'berdarah|berdahak',
+            'lambung|kembung',
             'ngos|ingus',
             'ngosan|ingus',
             'ngosan|ingusan'
@@ -124,8 +125,8 @@
 
         function tokenizeClause(clause) {
             const normalized = clause.replace(
-                /\b(kepala|perut|tenggorokan)\s+(?:(?:aku|saya|ku|gue|gua|anda|kami)\s+)?(?:terasa\s+)?(sakit|nyeri|pusing)\b/g,
-                '$2 $1'
+                /\b(kepala|perut|tenggorokan)\s+(?:(aku|saya|ku|gue|gua|anda|kami)\s+)?(?:(tidak|bukan|tanpa|gak|nggak|ga|ngga|tdk|belum)\s+)?(?:terasa\s+)?(sakit|nyeri|pusing)\b/g,
+                (match, bodyPart, pronoun, negation, complaint) => [negation, complaint, bodyPart].filter(Boolean).join(' ')
             );
 
             return normalized.split(/\s+/)
@@ -143,6 +144,7 @@
             // "batuk nggak" atau "pilek juga nggak".
             const scopeFillers = new Set(['juga', 'sama', 'kok', 'sih', 'aja', 'pun']);
             const severityWords = new Set(['parah', 'berat', 'sering', 'terus', 'keras', 'banyak', 'berdahak', 'kering', 'sedikit']);
+            const ongoingWords = new Set(['turun', 'hilang', 'sembuh', 'reda', 'berhenti', 'membaik']);
             for (let i = matchEnd + 1; i < tokens.length && i <= matchEnd + 3; i++) {
                 if (!NEGATION_WORDS.has(tokens[i])) {
                     if (!scopeFillers.has(tokens[i])) break;
@@ -151,6 +153,8 @@
 
                 // "batuk tidak parah" masih berarti ada batuk, hanya tidak berat.
                 if (tokens[i + 1] && severityWords.has(tokens[i + 1])) return false;
+                // "demam belum turun" berarti demam masih ada, bukan disangkal.
+                if (tokens[i] === 'belum' && tokens[i + 1] && ongoingWords.has(tokens[i + 1])) return false;
                 return true;
             }
 
@@ -231,6 +235,7 @@
             const clauses = splitIntoClauses(text);
 
             clauses.forEach(clause => {
+                if (/^(apa arti|apa itu|jelaskan|pengertian|informasi tentang)\b/.test(clause)) return;
                 const tokens = tokenizeClause(clause);
                 if (tokens.length === 0) return;
 
@@ -253,6 +258,12 @@
             });
 
             return { positives, negatives };
+        }
+
+        function getUnrecognizedInputMessage(hasSafetyAlert) {
+            return hasSafetyAlert
+                ? `<p>Gejala yang cocok dengan daftar CekSehat belum ditemukan dari pesan ini. Peringatan di atas tetap perlu diperhatikan.</p>`
+                : `<p><strong>Gejala belum ditemukan.</strong> Saya belum menemukan gejala yang cocok di data simulasi CekSehat. Jika Anda menanyakan nama penyakit, informasi penyakit itu mungkin belum tersedia di aplikasi. Coba ceritakan bagian tubuh yang terasa tidak nyaman dan apa yang dirasakan, atau pilih gejala dari tombol di bawah.</p>`;
         }
 
         function handleUserSubmit(event) {
@@ -287,10 +298,7 @@
 
             if (raw && positives.size === 0 && negatives.size === 0) {
                 setTimeout(() => {
-                    const message = safetyAlerts.length > 0
-                        ? `<p>Gejala yang cocok dengan daftar CekSehat belum ditemukan dari pesan ini. Peringatan di atas tetap perlu diperhatikan.</p>`
-                        : `<p><strong>Gejala belum ditemukan.</strong> Saya belum menemukan gejala yang cocok di data simulasi CekSehat. Jika Anda menanyakan nama penyakit, informasi penyakit itu mungkin belum tersedia di aplikasi. Coba ceritakan bagian tubuh yang terasa tidak nyaman dan apa yang dirasakan, atau pilih gejala dari tombol di bawah.</p>`;
-                    addSystemMessage(message);
+                    addSystemMessage(getUnrecognizedInputMessage(safetyAlerts.length > 0));
                 }, 220);
                 return;
             }
