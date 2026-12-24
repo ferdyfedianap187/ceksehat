@@ -1,6 +1,9 @@
         /* ==========================================================================
            2. DATASET LATIH TERINTEGRASI (48 BARIS P001 - P048)
            ========================================================================== */
+        // Data berikut adalah contoh simulasi untuk tugas, bukan data pasien.
+        // Jumlah contoh per kondisi tidak menggambarkan kejadian penyakit di masyarakat.
+        // Sumber gejala umum dan batas pemakaian dicatat di docs/planning/perencanaan5.md.
         const RAW_RECORDS = [
             { id: 'P001', v: [1,1,1,1,0,1,1,0,0,0,0,0,0,1,0,1], diagnosis: 'Influenza' },
             { id: 'P002', v: [1,1,1,0,0,1,1,0,0,0,0,0,0,1,0,1], diagnosis: 'Influenza' },

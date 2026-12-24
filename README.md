@@ -1,46 +1,53 @@
-# CekSehat - Dashboard & Asisten Skrining Penyakit
+# CekSehat
 
-Proyek tugas besar Kecerdasan Buatan. Aplikasi berjalan sepenuhnya di browser
-(offline) dengan algoritma Naive Bayes (Laplace smoothing, alpha = 1).
+CekSehat adalah aplikasi skrining awal untuk tugas Kecerdasan Buatan. Aplikasi berjalan di browser dan menggunakan Naive Bayes untuk membandingkan gejala dengan contoh data latihan.
 
-## Struktur Folder
+**Data latihan berisi 48 contoh simulasi, bukan data pasien.** Persentase yang ditampilkan adalah kecocokan dengan contoh latihan, bukan peluang medis atau diagnosis.
 
-```
+## Menjalankan aplikasi
+
+Buka `index.html` di browser. Tidak perlu memasang paket tambahan. Koneksi internet hanya dipakai untuk memuat font; font pengganti tetap tersedia jika offline.
+
+## Struktur proyek
+
+```text
 ceksehat/
-├── index.html                  # Halaman utama (struktur HTML)
+├── index.html
+├── favicon.svg
 ├── css/
-│   ├── base.css                # Design tokens, reset, body
-│   ├── header.css              # Navbar dan komponen tombol
-│   ├── layout.css              # Layout dashboard 2 kolom
-│   ├── live-dashboard.css      # Panel analisis live (kolom kanan)
-│   ├── result-card.css         # Kartu hasil di dalam chat
-│   ├── dataset-modal.css       # Modal dataset latih (48 data)
-│   ├── loading-screen.css      # Overlay loading screen awal
-│   └── responsive-print.css    # Responsif mobile & mode cetak PDF
-└── js/
-    ├── data/
-    │   ├── features.js         # 16 fitur gejala, kategori, sinonim
-    │   └── training-data.js    # Dataset latih (P001 - P048)
-    ├── core/
-    │   ├── naive-bayes.js      # Mesin Naive Bayes
-    │   ├── state.js            # State aplikasi & inisialisasi
-    │   ├── text-extraction.js  # Ekstraksi gejala dari teks + negasi
-    │   └── follow-up.js        # Pertanyaan lanjutan dinamis
-    └── ui/
-        ├── symptom-chips.js    # Chip gejala & toggle live
-        ├── live-dashboard.js   # Update panel analisis live
-        ├── result-card.js      # Render hasil akhir & audit perhitungan
-        ├── loading-screen.js   # Kontrol animasi & penutupan loading screen
-        └── chat-helpers.js     # Helper pesan chat
+│   ├── base.css
+│   ├── header.css
+│   ├── layout.css
+│   ├── live-dashboard.css
+│   ├── loading-screen.css
+│   ├── responsive-print.css
+│   └── result-card.css
+├── js/
+│   ├── core/
+│   │   ├── follow-up.js
+│   │   ├── naive-bayes.js
+│   │   ├── state.js
+│   │   └── text-extraction.js
+│   ├── data/
+│   │   ├── features.js
+│   │   └── training-data.js
+│   └── ui/
+│       ├── chat-helpers.js
+│       ├── live-dashboard.js
+│       ├── loading-screen.js
+│       ├── result-card.js
+│       └── symptom-chips.js
+└── docs/
+    └── planning/
+        ├── perencanaan1.md
+        ├── perencanaan2.md
+        ├── perencanaan3.md
+        ├── perencanaan4.md
+        └── perencanaan5.md
 ```
 
-## Cara Menjalankan
+Urutan pemuatan berkas JavaScript di `index.html` penting. Data dan fitur dimuat lebih dulu, lalu mesin dan alur aplikasi, kemudian komponen tampilan.
 
-Buka file `index.html` langsung di browser. Tidak perlu server.
-Koneksi internet hanya dibutuhkan untuk memuat font Plus Jakarta Sans dari Google Fonts.
+## Dokumentasi perencanaan
 
-## Urutan Pemuatan Script
-
-Urutan `<script>` di `index.html` penting dan sudah diatur sesuai urutan asli
-(data -> core -> ui). Jika menambah file JS baru, pastikan dimuat setelah
-dependensinya.
+Dokumen perencanaan berada di `docs/planning/`. Rencana pengembangan data dan skrining terbaru ada di [`docs/planning/perencanaan5.md`](docs/planning/perencanaan5.md).

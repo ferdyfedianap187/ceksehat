@@ -161,6 +161,13 @@
             gap: 11px;
         }
 
+        .data-note {
+            margin-top: 10px;
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
         .prob-row {
             display: flex;
             flex-direction: column;

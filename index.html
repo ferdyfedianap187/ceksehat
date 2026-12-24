@@ -21,169 +21,172 @@
 
 <body class="is-loading">
 
-        <!-- ==================== LOADING SCREEN ==================== -->
-        <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite"
-            aria-label="Memuat aplikasi CekSehat">
-            <div class="loading-card">
-                <div class="loading-logo-wrap" aria-hidden="true">
-                    <div class="loading-logo">
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 5v14M5 12h14" />
-                        </svg>
-                    </div>
+    <!-- ==================== LOADING SCREEN ==================== -->
+    <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite"
+        aria-label="Memuat aplikasi CekSehat">
+        <div class="loading-card">
+            <div class="loading-logo-wrap" aria-hidden="true">
+                <div class="loading-logo">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
                 </div>
-                <div class="loading-title">CekSehat</div>
-                <div class="loading-subtitle">Asisten Skrining &amp; Dashboard Analisis Penyakit</div>
-                <div class="loading-indicator-wrap">
-                    <div id="loadingIndicator" class="loading-indicator" aria-hidden="true">
-                        <div class="loading-spinner"></div>
-                        <svg class="loading-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12.5l4.5 4.5L19 7.5"/>
-                        </svg>
-                    </div>
+            </div>
+            <div class="loading-title">CekSehat</div>
+            <div class="loading-subtitle">Asisten Skrining &amp; Dashboard Analisis Penyakit</div>
+            <div class="loading-indicator-wrap">
+                <div id="loadingIndicator" class="loading-indicator" aria-hidden="true">
+                    <div class="loading-spinner"></div>
+                    <svg class="loading-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
                 </div>
-                <div id="loadingStatus" class="loading-status">Mohon Tunggu</div>
-                <!-- <div class="loading-meta">
+            </div>
+            <div id="loadingStatus" class="loading-status">Mohon Tunggu</div>
+            <!-- <div class="loading-meta">
                 <span class="loading-meta-dot" aria-hidden="true"></span>
                 <span>Naive Bayes &bull; 100% Offline</span>
             </div> -->
+        </div>
+    </div>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">CekSehat</div>
+                    <div class="brand-subtitle">Asisten Skrining &amp; Dashboard Analisis Penyakit</div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" class="btn btn-primary" onclick="resetConsultation()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                    </svg>
+                    <span class="hide-mobile">Konsultasi Baru</span>
+                </button>
             </div>
         </div>
+    </header>
 
-        <!-- ==================== HEADER ==================== -->
-        <header class="header">
-            <div class="header-inner">
-                <div class="brand">
-                    <div class="brand-logo" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 5v14M5 12h14" />
-                        </svg>
+    <!-- ==================== 2-COLUMN DASHBOARD ==================== -->
+    <main class="dashboard-layout">
+        <!-- KOLOM KIRI: CHATBOT AREA (~62%) -->
+        <section class="chat-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="status-dot"></span>
+                    <span>Asisten Skrining CekSehat</span>
+                </div>
+                <span class="panel-meta">Skrining Awal &bull; Siap Membantu</span>
+            </div>
+
+            <div id="chatMessages" class="chat-messages"></div>
+
+            <!-- Panel Input & Quick Symptom Chips per Kategori -->
+            <div id="chatDock" class="chat-dock">
+                <div id="chipsWrapper">
+                    <div class="chips-header">
+                        <div class="cat-tabs" id="catTabs">
+                            <button type="button" class="cat-tab active" onclick="selectChipCategory('ALL', this)">Semua
+                                Gejala</button>
+                            <button type="button" class="cat-tab"
+                                onclick="selectChipCategory('pernapasan', this)">Pernapasan</button>
+                            <button type="button" class="cat-tab"
+                                onclick="selectChipCategory('pencernaan', this)">Pencernaan</button>
+                            <button type="button" class="cat-tab" onclick="selectChipCategory('umum_kulit', this)">Umum
+                                &amp; Kulit</button>
+                        </div>
+                        <button type="button" id="toggleChipsBtn" class="toggle-link"
+                            onclick="toggleChips()">Sembunyikan</button>
                     </div>
-                    <div>
-                        <div class="brand-title">CekSehat</div>
-                        <div class="brand-subtitle">Asisten Skrining &amp; Dashboard Analisis Penyakit</div>
-                    </div>
+                    <div id="chipsList" class="chips-scroll"></div>
                 </div>
 
-                <div class="header-actions">
-                    <button type="button" class="btn btn-primary" onclick="resetConsultation()">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                            <path d="M3 3v5h5" />
-                        </svg>
-                        <span class="hide-mobile">Konsultasi Baru</span>
-                    </button>
+                <form class="chat-form" onsubmit="handleUserSubmit(event)">
+                    <input type="text" id="userInput" class="chat-input" autocomplete="off"
+                        placeholder="Ketik keluhan (misal: saya demam, batuk, tapi tidak flu)...">
+                    <button type="submit" id="sendBtn" class="btn btn-primary">Kirim</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- KOLOM KANAN: LIVE ANALYSIS DASHBOARD (~38%) -->
+        <aside class="side-dashboard">
+            <!-- c) Status Skrining & Indikator Urgensi -->
+            <div class="dash-card">
+                <div class="dash-card-header">
+                    <div class="dash-card-title">Status Skrining &amp; Indikator Urgensi</div>
+                    <span id="phaseBadge" class="dash-badge">Menunggu Gejala</span>
+                </div>
+                <div id="liveUrgencyCard" class="urgency-live">
+                    <div>
+                        <div class="urgency-live-title" id="liveUrgencyTitle">Belum ada data gejala</div>
+                        <div class="urgency-live-sub" id="liveUrgencySub">Ceritakan atau pilih gejala Anda di sebelah
+                            kiri untuk mulai mengecek.</div>
+                    </div>
+                    <span id="liveUrgencyPill" class="urgency-pill">Netral</span>
                 </div>
             </div>
-        </header>
 
-        <!-- ==================== 2-COLUMN DASHBOARD ==================== -->
-        <main class="dashboard-layout">
-            <!-- KOLOM KIRI: CHATBOT AREA (~62%) -->
-            <section class="chat-panel">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <span class="status-dot"></span>
-                        <span>Asisten Skrining CekSehat</span>
-                    </div>
-                    <span class="panel-meta">Skrining Awal &bull; Siap Membantu</span>
+            <!-- a) Ringkasan Gejala Aktif -->
+            <div class="dash-card">
+                <div class="dash-card-header">
+                    <div class="dash-card-title">Ringkasan Gejala Aktif</div>
+                    <span id="symptomCountBadge" class="dash-badge">0 Gejala</span>
                 </div>
-
-                <div id="chatMessages" class="chat-messages"></div>
-
-                <!-- Panel Input & Quick Symptom Chips per Kategori -->
-                <div id="chatDock" class="chat-dock">
-                    <div id="chipsWrapper">
-                        <div class="chips-header">
-                            <div class="cat-tabs" id="catTabs">
-                                <button type="button" class="cat-tab active"
-                                    onclick="selectChipCategory('ALL', this)">Semua Gejala</button>
-                                <button type="button" class="cat-tab"
-                                    onclick="selectChipCategory('pernapasan', this)">Pernapasan</button>
-                                <button type="button" class="cat-tab"
-                                    onclick="selectChipCategory('pencernaan', this)">Pencernaan</button>
-                                <button type="button" class="cat-tab"
-                                    onclick="selectChipCategory('umum_kulit', this)">Umum &amp; Kulit</button>
-                            </div>
-                            <button type="button" id="toggleChipsBtn" class="toggle-link"
-                                onclick="toggleChips()">Sembunyikan</button>
-                        </div>
-                        <div id="chipsList" class="chips-scroll"></div>
-                    </div>
-
-                    <form class="chat-form" onsubmit="handleUserSubmit(event)">
-                        <input type="text" id="userInput" class="chat-input" autocomplete="off"
-                            placeholder="Ketik keluhan (misal: saya demam, batuk, tapi tidak flu)...">
-                        <button type="submit" id="sendBtn" class="btn btn-primary">Kirim</button>
-                    </form>
-                </div>
-            </section>
-
-            <!-- KOLOM KANAN: LIVE ANALYSIS DASHBOARD (~38%) -->
-            <aside class="side-dashboard">
-                <!-- c) Status Skrining & Indikator Urgensi -->
-                <div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title">Status Skrining &amp; Indikator Urgensi</div>
-                        <span id="phaseBadge" class="dash-badge">Menunggu Gejala</span>
-                    </div>
-                    <div id="liveUrgencyCard" class="urgency-live">
-                        <div>
-                            <div class="urgency-live-title" id="liveUrgencyTitle">Belum ada data gejala</div>
-                            <div class="urgency-live-sub" id="liveUrgencySub">Ceritakan atau pilih gejala Anda di sebelah kiri untuk mulai mengecek.</div>
-                        </div>
-                        <span id="liveUrgencyPill" class="urgency-pill">Netral</span>
+                <div style="margin-bottom: 10px;">
+                    <div style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
+                        Gejala yang Dialami</div>
+                    <div id="positivePills" class="pills-wrap">
+                        <span class="empty-state">Belum ada gejala dipilih.</span>
                     </div>
                 </div>
-
-                <!-- a) Ringkasan Gejala Aktif -->
-                <div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title">Ringkasan Gejala Aktif</div>
-                        <span id="symptomCountBadge" class="dash-badge">0 Gejala</span>
-                    </div>
-                    <div style="margin-bottom: 10px;">
-                        <div style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
-                            Gejala yang Dialami</div>
-                        <div id="positivePills" class="pills-wrap">
-                            <span class="empty-state">Belum ada gejala dipilih.</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
-                            Gejala yang Tidak Dialami</div>
-                        <div id="negativePills" class="pills-wrap">
-                            <span class="empty-state">Belum ada gejala disangkal.</span>
-                        </div>
+                <div>
+                    <div style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
+                        Gejala yang Tidak Dialami</div>
+                    <div id="negativePills" class="pills-wrap">
+                        <span class="empty-state">Belum ada gejala disangkal.</span>
                     </div>
                 </div>
+            </div>
 
-                <!-- b) Perbandingan Probabilitas Real-Time -->
-                <div class="dash-card">
-                    <div class="dash-card-header">
-                        <div class="dash-card-title">Kemungkinan Sementara</div>
-                        <span class="dash-badge">5 Teratas</span>
-                    </div>
-                    <div id="liveProbChart" class="prob-list"></div>
+            <!-- b) Perbandingan Probabilitas Real-Time -->
+            <div class="dash-card">
+                <div class="dash-card-header">
+                    <div class="dash-card-title">Kecocokan pada Data Simulasi</div>
+                    <span class="dash-badge">5 Teratas</span>
                 </div>
-            </aside>
-        </main>
+                <div id="liveProbChart" class="prob-list"></div>
+                <p class="data-note">Persentase membandingkan gejala dengan contoh latihan. Ini bukan peluang medis.</p>
+            </div>
+        </aside>
+    </main>
 
-        <!-- ==================== JAVASCRIPT (100% OFFLINE) ==================== -->
-        <script src="js/data/features.js"></script>
-        <script src="js/data/training-data.js"></script>
-        <script src="js/core/naive-bayes.js"></script>
-        <script src="js/ui/loading-screen.js"></script>
-        <script src="js/core/state.js"></script>
-        <script src="js/ui/symptom-chips.js"></script>
-        <script src="js/core/text-extraction.js"></script>
-        <script src="js/core/follow-up.js"></script>
-        <script src="js/ui/live-dashboard.js"></script>
-        <script src="js/ui/result-card.js"></script>
-        <script src="js/ui/chat-helpers.js"></script>
-    </body>
+    <!-- ==================== JAVASCRIPT (100% OFFLINE) ==================== -->
+    <script src="js/data/features.js"></script>
+    <script src="js/data/training-data.js"></script>
+    <script src="js/core/naive-bayes.js"></script>
+    <script src="js/ui/loading-screen.js"></script>
+    <script src="js/core/state.js"></script>
+    <script src="js/ui/symptom-chips.js"></script>
+    <script src="js/core/text-extraction.js"></script>
+    <script src="js/core/follow-up.js"></script>
+    <script src="js/ui/live-dashboard.js"></script>
+    <script src="js/ui/result-card.js"></script>
+    <script src="js/ui/chat-helpers.js"></script>
+</body>
 
 </html>

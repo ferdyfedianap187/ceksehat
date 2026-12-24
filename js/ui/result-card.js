@@ -79,7 +79,7 @@
                         <p class="result-desc">${info.description}</p>
                         <div class="result-meter">
                             <div class="result-meter-top">
-                                <span>Tingkat Kecocokan</span>
+                                <span>Kecocokan dengan Data Simulasi</span>
                                 <strong>${top.percentage.toFixed(1)}%</strong>
                             </div>
                             <div class="bar-track" style="height: 9px;">
@@ -141,7 +141,7 @@
                         </div>
 
                         <p style="font-size:11.8px;color:var(--text-muted);">
-                            <strong>Catatan:</strong> Hasil ini adalah skrining awal otomatis untuk informasi, bukan pengganti diagnosis dokter. Jika gejala berat atau berlanjut, segera periksa ke tenaga kesehatan.
+                            <strong>Catatan:</strong> Contoh latihan dibuat untuk simulasi, bukan dari pasien. Persentase menunjukkan kecocokan dengan contoh tersebut, bukan peluang medis atau diagnosis. Jika gejala berat atau berlanjut, segera periksa ke tenaga kesehatan.
                         </p>
                     </div>
                 </div>
@@ -174,7 +174,7 @@
                             <div class="block-title">3 kemungkinan terdekat</div>
                             <div class="uncertain-candidates">${candidates}</div>
                         </div>
-                        <p class="result-desc">Periksa ke tenaga kesehatan bila keluhan mengganggu atau memberat, atau mulai ulang dengan menambahkan gejala lain yang dirasakan.</p>
+                        <p class="result-desc">Persentase hanya membandingkan gejala dengan contoh simulasi, bukan peluang medis. Periksa ke tenaga kesehatan bila keluhan mengganggu atau memberat, atau mulai ulang dengan menambahkan gejala lain yang dirasakan.</p>
                         <div class="result-actions">
                             <button type="button" class="btn btn-secondary" onclick="resetConsultation()">Mulai Konsultasi Baru</button>
                             <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak / Simpan Ringkasan (PDF)</button>
