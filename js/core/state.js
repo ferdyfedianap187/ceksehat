@@ -25,17 +25,29 @@
 
         function getFeatureObj(key) { return SYMPTOM_FEATURES.find(f => f.key === key); }
         function getFeatureLabel(key) { const o = getFeatureObj(key); return o ? o.label : key; }
+        function activateSafetyAlerts(alerts) {
+            const uniqueAlerts = (alerts || []).filter((alert, index, list) => alert && list.findIndex(item => item.id === alert.id) === index);
+            if (uniqueAlerts.length === 0) return false;
+            state.safetyAlertActive = true;
+            state.phase = 'FINISHED';
+            state.followUpQueue = [];
+            uniqueAlerts.forEach(alert => addSystemMessage(`<div class="safety-alert" role="alert"><strong>Perhatian:</strong> ${alert.message}</div>`));
+            document.getElementById('chipsWrapper').classList.add('hidden');
+            setInputEnabled(false);
+            updateLiveDashboard();
+            addSystemMessage('<p>Saya hentikan pertanyaan skrining agar Anda bisa mengikuti arahan keselamatan di atas terlebih dahulu.</p>');
+            return true;
+        }
         function escapeHtml(str) {
             return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
-        function isPredictionUncertain(results, totalActive) {
-            if (totalActive < 2 || !results || results.length === 0) return true;
+        function isPredictionUncertain(results, confirmedSymptomCount) {
+            if (confirmedSymptomCount < 3 || !results || results.length < 2) return true;
             const top = results[0].percentage;
-            const second = results.length > 1 ? results[1].percentage : 0;
-            // Avoid unsupported score cutoffs. A rounded tie means the current
-            // model does not show a difference between the leading candidates.
-            return top === second;
+            const second = results[1].percentage;
+            const lead = top - second;
+            return top < 50 || lead < 15;
         }
 
         function resetConsultation() {

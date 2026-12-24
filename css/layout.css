@@ -272,6 +272,27 @@
             font-weight: 600;
         }
 
+        .safety-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding-top: 3px;
+            margin-bottom: 10px;
+        }
+
+        .safety-chip-heading {
+            flex: 0 0 100%;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .chip-btn.safety-chip {
+            border-color: var(--red-border);
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
         .chat-form {
             display: flex;
             gap: 8px;

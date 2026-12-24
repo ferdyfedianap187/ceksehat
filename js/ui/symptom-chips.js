@@ -30,6 +30,21 @@
                 btn.onclick = () => toggleSymptomLive(f.key);
                 container.appendChild(btn);
             });
+
+            const safetyContainer = document.getElementById('safetyChipsList');
+            safetyContainer.innerHTML = '';
+            const heading = document.createElement('div');
+            heading.className = 'safety-chip-heading';
+            heading.textContent = 'Tombol tanda bahaya';
+            safetyContainer.appendChild(heading);
+            SAFETY_ALERT_BUTTONS.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'chip-btn safety-chip';
+                btn.textContent = item.label;
+                btn.onclick = () => activateSafetyAlerts([getSafetyAlertById(item.id)]);
+                safetyContainer.appendChild(btn);
+            });
         }
 
         function toggleSymptomLive(key) {
@@ -39,6 +54,7 @@
             } else {
                 state.confirmedSymptoms.add(key);
                 state.deniedSymptoms.delete(key);
+                if (activateSafetyAlerts(extractSafetyAlertsFromSymptoms([key]))) return;
             }
             renderSymptomChips();
             updateLiveDashboard();

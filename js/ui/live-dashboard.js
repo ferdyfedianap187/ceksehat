@@ -77,7 +77,7 @@
                 urgPill.textContent = 'Netral';
             } else {
                 const top = results[0];
-                if (isPredictionUncertain(results, totalActive)) {
+                if (isPredictionUncertain(results, state.confirmedSymptoms.size)) {
                     urgTitle.textContent = 'Butuh Gejala Tambahan';
                     urgSub.textContent = 'Keluhan masih terlalu umum. Ceritakan atau jawab pertanyaan agar hasilnya lebih jelas.';
                     urgPill.textContent = 'Belum Cukup';

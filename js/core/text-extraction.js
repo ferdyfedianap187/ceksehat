@@ -24,7 +24,9 @@
             'lambung|kembung',
             'ngos|ingus',
             'ngosan|ingus',
-            'ngosan|ingusan'
+            'ngosan|ingusan',
+            'pingsan|ingusan',
+            'ingusan|pingsan'
         ]);
 
         const SAFETY_ALERT_RULES = [
@@ -32,6 +34,7 @@
                 id: 'bleeding',
                 keywords: [
                     'bab berdarah', 'berak darah', 'darah pada bab', 'darah di bab',
+                    'berak ada darah', 'bab ada darah', 'darah pada berak', 'darah di berak', 'darahnya',
                     'darah pada tinja', 'darah di tinja', 'tinja berdarah', 'feses berdarah',
                     'gusi berdarah', 'darah dari gusi', 'mimisan', 'hidung berdarah',
                     'darah dari hidung', 'muntah darah', 'muntah berdarah',
@@ -45,11 +48,51 @@
                 keywords: [
                     'sesak napas', 'sesak nafas', 'susah bernapas', 'sulit bernapas',
                     'susah bernafas', 'sulit bernafas', 'susah napas', 'susah nafas',
+                    'tidak bisa bernapas', 'tidak bisa bernafas', 'tidak bisa napas', 'tidak bisa nafas',
+                    'tidak bernapas', 'tidak bernafas',
                     'napas pendek', 'nafas pendek', 'napas terasa berat', 'nafas terasa berat',
-                    'napas terasa sesak', 'nafas terasa sesak', 'dada terasa berat saat bernapas'
+                    'napas terasa sesak', 'nafas terasa sesak', 'dada terasa berat saat bernapas',
+                    'bibir biru', 'bibir kebiruan', 'bibir membiru', 'mulut biru', 'mulut kebiruan',
+                    'wajah membiru'
                 ],
-                message: 'Anda menyebut kesulitan bernapas. Jika sesaknya berat, memburuk, atau disertai nyeri dada, segera cari pertolongan medis.'
+                message: 'Anda menyebut kesulitan bernapas atau bibir/wajah membiru. Ini dapat menjadi keadaan serius. Segera hubungi PSC 119 atau pergi ke IGD; jangan menunggu hasil skrining.'
+            },
+            {
+                id: 'chest_pain',
+                keywords: [
+                    'nyeri dada', 'nyeri di dada', 'sakit dada', 'dada nyeri', 'dada sakit',
+                    'dada terasa sakit', 'dada terasa nyeri', 'rasa sakit di dada', 'rasa nyeri di dada'
+                ],
+                message: 'Anda menyebut nyeri dada. Nyeri dada yang tiba-tiba, berat, menetap, atau disertai sesak perlu pertolongan segera. Hubungi PSC 119 atau pergi ke IGD.'
+            },
+            {
+                id: 'seizure',
+                keywords: ['kejang', 'kejang kejang'],
+                message: 'Anda menyebut kejang. Jika kejang sedang berlangsung, ini kejadian pertama, orang sulit bernapas, atau belum pulih, segera hubungi PSC 119 atau pergi ke IGD.'
+            },
+            {
+                id: 'fainting',
+                keywords: ['pingsan', 'hilang kesadaran', 'tidak sadar', 'tidak sadarkan diri'],
+                message: 'Anda menyebut pingsan atau hilang kesadaran. Jika orang belum sadar penuh, cedera, kejang, nyeri dada, atau sulit bernapas, segera hubungi PSC 119 atau pergi ke IGD. Pingsan juga perlu dinilai tenaga kesehatan.'
+            },
+            {
+                id: 'self_harm',
+                keywords: [
+                    'ingin bunuh diri', 'mau bunuh diri', 'pengen bunuh diri', 'kepikiran bunuh diri',
+                    'berpikir bunuh diri', 'ingin mengakhiri hidup', 'mau mengakhiri hidup',
+                    'ingin mati', 'ingin menyakiti diri', 'mau menyakiti diri', 'melukai diri sendiri'
+                ],
+                message: 'Saya ikut prihatin Anda sedang menghadapi ini. Jika Anda merasa mungkin melukai diri sekarang atau sudah melukai diri, jangan sendirian: hubungi orang tepercaya untuk menemani dan cari pertolongan di IGD. Di Indonesia, dukungan psikologis awal tersedia melalui Healing119.id atau 119 ekstensi 8.'
             }
+        ];
+
+        const SAFETY_ALERT_BUTTONS = [
+            { id: 'breathing_difficulty', label: 'Sulit bernapas / bibir biru' },
+            { id: 'chest_pain', label: 'Nyeri dada' },
+            { id: 'seizure', label: 'Kejang' },
+            { id: 'fainting', label: 'Pingsan' },
+            { id: 'bleeding', label: 'Perdarahan' },
+            { id: 'self_harm', label: 'Pikiran menyakiti diri' }
         ];
 
         function levenshteinDistance(a, b) {
@@ -113,12 +156,14 @@
             SYMPTOM_FEATURES.flatMap(feature => feature.keywords)
                 .flatMap(keyword => keyword.toLowerCase().trim().split(/\s+/))
         );
+        const SAFETY_KEYWORD_TOKENS = new Set(SAFETY_ALERT_RULES.flatMap(rule => rule.keywords)
+            .flatMap(keyword => keyword.toLowerCase().trim().split(/\s+/)));
 
         function normalizeTokenForMatching(token) {
             for (const suffix of ['nya', 'ku', 'mu']) {
                 if (!token.endsWith(suffix) || token.length <= suffix.length + 2) continue;
                 const base = token.slice(0, -suffix.length);
-                if (FEATURE_KEYWORD_TOKENS.has(base)) return base;
+                if (FEATURE_KEYWORD_TOKENS.has(base) || SAFETY_KEYWORD_TOKENS.has(base)) return base;
             }
             return token;
         }
@@ -145,28 +190,52 @@
         function isSymptomNegated(tokens, matchIndex, keyword) {
             const keywordLength = keyword.toLowerCase().trim().split(/\s+/).length;
             const matchEnd = matchIndex + keywordLength - 1;
-            const negationBefore = tokens.findIndex(token => NEGATION_WORDS.has(token));
-            if (negationBefore !== -1 && negationBefore < matchIndex) return true;
+            // Penyangkalan sebelum gejala hanya berlaku jika kata di antaranya
+            // masih bagian dari ungkapan langsung: "tidak ada demam" atau
+            // "tidak mengalami sakit kepala". Kata kerja/keluhan lain memutus
+            // cakupan agar "tidak bisa tidur karena batuk" tidak meniadakan batuk.
+            const negationBridgeWords = new Set([
+                'saya', 'aku', 'kami', 'kita', 'kamu', 'anda', 'yang', 'ada', 'mengalami',
+                'merasakan', 'merasa', 'terasa', 'sedang', 'pernah', 'juga', 'lagi', 'pun', 'sama'
+            ]);
+            let negationBefore = -1;
+            for (let i = matchIndex - 1; i >= 0; i--) {
+                if (NEGATION_WORDS.has(tokens[i])) {
+                    negationBefore = i;
+                    break;
+                }
+            }
+            if (negationBefore !== -1) {
+                const bridge = tokens.slice(negationBefore + 1, matchIndex);
+                if (bridge.every(token => negationBridgeWords.has(token))) return true;
+                const hasPreviousSymptom = bridge.some(token => FEATURE_KEYWORD_TOKENS.has(token));
+                const coordinatedSymptoms = hasPreviousSymptom && bridge.every(token =>
+                    negationBridgeWords.has(token) || FEATURE_KEYWORD_TOKENS.has(token) || token === 'dan' || token === 'atau');
+                if (coordinatedSymptoms) return true;
+            }
 
-            // Dalam percakapan, penyangkalan sering diletakkan setelah gejala:
-            // "batuk nggak" atau "pilek juga nggak".
-            const scopeFillers = new Set(['juga', 'sama', 'kok', 'sih', 'aja', 'pun']);
+            // Penyangkalan setelah gejala: "batuk nggak" atau
+            // "batuk saya tidak ada". Penghubung panjang memutus cakupan.
+            const scopeFillers = new Set(['saya', 'aku', 'juga', 'sama', 'kok', 'sih', 'aja', 'pun', 'sekali']);
             const severityWords = new Set(['parah', 'berat', 'sering', 'terus', 'keras', 'banyak', 'berdahak', 'kering', 'sedikit']);
             const ongoingWords = new Set(['turun', 'hilang', 'sembuh', 'reda', 'berhenti', 'membaik']);
-            for (let i = matchEnd + 1; i < tokens.length && i <= matchEnd + 3; i++) {
+            for (let i = matchEnd + 1; i < tokens.length && i <= matchEnd + 4; i++) {
                 if (!NEGATION_WORDS.has(tokens[i])) {
-                    if (!scopeFillers.has(tokens[i])) break;
-                    continue;
+                    if (scopeFillers.has(tokens[i])) continue;
+                    if (tokens[i] === 'kunjung' && (tokens[i + 1] && ongoingWords.has(tokens[i + 1]))) return false;
+                    break;
                 }
 
                 // "batuk tidak parah" masih berarti ada batuk, hanya tidak berat.
                 if (tokens[i + 1] && severityWords.has(tokens[i + 1])) return false;
-                // "demam belum turun" berarti demam masih ada, bukan disangkal.
-                if (tokens[i] === 'belum' && tokens[i + 1] && ongoingWords.has(tokens[i + 1])) return false;
+                // "demam tidak kunjung turun" berarti gejalanya masih berlangsung.
+                if ((tokens[i] === 'belum' || tokens[i] === 'tidak' || tokens[i] === 'nggak' || tokens[i] === 'gak')
+                    && (ongoingWords.has(tokens[i + 1])
+                        || (tokens[i + 1] === 'kunjung' && tokens[i + 2] && ongoingWords.has(tokens[i + 2])))) return false;
                 return true;
             }
 
-            return negationBefore !== -1 && matchIndex > negationBefore;
+            return false;
         }
 
         function findKeywordIndexInTokens(tokens, keyword) {
@@ -217,15 +286,25 @@
             const alerts = [];
             splitIntoClauses(text).forEach(clause => {
                 const tokens = tokenizeClause(clause);
-                const negationIndex = tokens.findIndex(token => NEGATION_WORDS.has(token));
-
                 SAFETY_ALERT_RULES.forEach(rule => {
                     const alreadyAdded = alerts.some(alert => alert.id === rule.id);
                     if (alreadyAdded) return;
 
                     const hasNonNegatedAlert = rule.keywords.some(keyword => {
                         const matchIndex = findExactKeywordIndexInTokens(tokens, keyword);
-                        return matchIndex !== -1 && (negationIndex === -1 || matchIndex <= negationIndex);
+                        if (matchIndex === -1) return false;
+                        const keywordTokens = keyword.toLowerCase().trim().split(/\s+/);
+                        // Frasa seperti "tidak bisa bernapas" dan "tidak sadar"
+                        // adalah tanda bahaya positif, bukan penyangkalan.
+                        if (NEGATION_WORDS.has(keywordTokens[0])) return true;
+                        let negationIndex = -1;
+                        for (let i = matchIndex - 1; i >= 0; i--) {
+                            if (NEGATION_WORDS.has(tokens[i])) { negationIndex = i; break; }
+                        }
+                        if (negationIndex === -1) return true;
+                        const bridge = tokens.slice(negationIndex + 1, matchIndex);
+                        const bridgeWords = new Set(['saya', 'aku', 'kami', 'kita', 'anda', 'yang', 'ada', 'mengalami', 'merasakan', 'merasa', 'sedang', 'ingin', 'mau', 'pengen']);
+                        return !bridge.every(token => bridgeWords.has(token));
                     });
 
                     if (hasNonNegatedAlert) alerts.push({ id: rule.id, message: rule.message });
@@ -233,6 +312,17 @@
             });
 
             return alerts;
+        }
+
+        function getSafetyAlertById(id) {
+            const rule = SAFETY_ALERT_RULES.find(item => item.id === id);
+            return rule ? { id: rule.id, message: rule.message } : null;
+        }
+
+        function extractSafetyAlertsFromSymptoms(symptomKeys) {
+            const alerts = [];
+            if (symptomKeys.includes('sesak_napas')) alerts.push(getSafetyAlertById('breathing_difficulty'));
+            return alerts.filter(Boolean);
         }
 
         function extractSymptomsWithNegation(text) {
@@ -297,21 +387,9 @@
             }
 
             addUserMessage(html);
-            safetyAlerts.forEach(alert => {
-                addSystemMessage(`<div class="safety-alert" role="alert"><strong>Perhatian:</strong> ${alert.message}</div>`);
-            });
             input.value = '';
             renderSymptomChips();
-            if (safetyAlerts.length > 0) {
-                state.safetyAlertActive = true;
-                state.phase = 'FINISHED';
-                state.followUpQueue = [];
-                document.getElementById('chipsWrapper').classList.add('hidden');
-                setInputEnabled(false);
-                updateLiveDashboard();
-                addSystemMessage('<p>Saya hentikan pertanyaan skrining agar Anda bisa mengikuti arahan keselamatan di atas terlebih dahulu.</p>');
-                return;
-            }
+            if (activateSafetyAlerts(safetyAlerts)) return;
             updateLiveDashboard();
 
             if (raw && positives.size === 0 && negatives.size === 0) {

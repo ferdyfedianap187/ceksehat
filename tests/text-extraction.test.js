@@ -118,6 +118,31 @@ test('tanda perdarahan yang disangkal tidak memicu peringatan', () => {
     assert.deepEqual(readAlertIds('saya tidak ada darah di tinja'), []);
 });
 
+test('peringatan mencakup contoh tanda bahaya yang dilaporkan', () => {
+    assert.deepEqual(readAlertIds('saya tidak bisa bernapas'), ['breathing_difficulty']);
+    assert.deepEqual(readAlertIds('sesak banget sampai bibir biru'), ['breathing_difficulty']);
+    assert.deepEqual(readAlertIds('nyeri dada sebelah kiri'), ['chest_pain']);
+    assert.deepEqual(readAlertIds('anak saya kejang dan demam'), ['seizure']);
+    assert.deepEqual(readAlertIds('berak ada darahnya'), ['bleeding']);
+    assert.deepEqual(readAlertIds('ingin bunuh diri'), ['self_harm']);
+    assert.deepEqual(readAlertIds('saya pingsan'), ['fainting']);
+    assert.deepEqual(readSymptoms('saya pingsan').positive, []);
+});
+
+test('penyangkalan lokal tidak mematikan tanda bahaya lain dalam kalimat', () => {
+    assert.deepEqual(readAlertIds('saya tidak sesak, tetapi nyeri dada'), ['chest_pain']);
+    assert.deepEqual(readAlertIds('saya tidak ingin bunuh diri'), []);
+    assert.deepEqual(readAlertIds('anak saya tidak kejang'), []);
+    assert.deepEqual(readAlertIds('bibir saya tidak biru'), []);
+});
+
+test('tombol gejala dan tombol tanda bahaya punya jalur peringatan', () => {
+    assert.deepEqual(Array.from(context.extractSafetyAlertsFromSymptoms(['sesak_napas']), alert => alert.id), ['breathing_difficulty']);
+    assert.deepEqual(Array.from(vm.runInContext('SAFETY_ALERT_BUTTONS', context), button => button.id).sort(), [
+        'bleeding', 'breathing_difficulty', 'chest_pain', 'fainting', 'seizure', 'self_harm'
+    ]);
+});
+
 test('peringatan tetap muncul untuk tanda positif setelah kata pembalik', () => {
     assert.deepEqual(readAlertIds('saya tidak mimisan tapi gusi berdarah'), ['bleeding']);
 });
@@ -209,6 +234,33 @@ test('tidak mengira gejala tidak ada hanya karena keluhannya ringan', () => {
 test('lama dan perubahan keluhan tidak berubah menjadi gejala tambahan', () => {
     assert.deepEqual(readSymptoms('batuk sudah tiga hari dan makin berat'), {
         positive: ['batuk'],
+        negative: []
+    });
+});
+
+test('kata tidak hanya menyangkal gejala yang benar-benar dimaksud', () => {
+    assert.deepEqual(readSymptoms('badan saya tidak enak dan demam'), {
+        positive: ['demam'],
+        negative: []
+    });
+    assert.deepEqual(readSymptoms('demam tidak kunjung turun'), {
+        positive: ['demam'],
+        negative: []
+    });
+    assert.deepEqual(readSymptoms('saya tidak bisa tidur karena batuk'), {
+        positive: ['batuk'],
+        negative: []
+    });
+    assert.deepEqual(readSymptoms('tidak nafsu makan dan mual'), {
+        positive: ['mual_muntah'],
+        negative: []
+    });
+    assert.deepEqual(readSymptoms('saya tidak demam'), {
+        positive: [],
+        negative: ['demam']
+    });
+    assert.deepEqual(readSymptoms('demam belum turun'), {
+        positive: ['demam'],
         negative: []
     });
 });

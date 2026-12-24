@@ -27,8 +27,11 @@ const isUncertain = vm.runInContext('isPredictionUncertain', stateContext);
 assert.equal(isUncertain([{ percentage: 50 }, { percentage: 50 }], 0), true);
 assert.equal(isUncertain([{ percentage: 50 }, { percentage: 50 }], 1), true);
 assert.equal(isUncertain([{ percentage: 50 }, { percentage: 50 }], 2), true);
-assert.equal(isUncertain([{ percentage: 42.3 }, { percentage: 41.9 }], 2), false);
+assert.equal(isUncertain([{ percentage: 42.3 }, { percentage: 41.9 }], 3), true);
+assert.equal(isUncertain([{ percentage: 49.9 }, { percentage: 20 }], 3), true);
+assert.equal(isUncertain([{ percentage: 65 }, { percentage: 50 }], 3), false);
+assert.equal(isUncertain([{ percentage: 60 }, { percentage: 44.9 }], 3), false);
 
 console.log('LULUS: tanpa gejala grafik menampilkan petunjuk dan tidak menampilkan angka.');
 console.log('LULUS: setelah ada input skor muncul dengan keterangan yang sesuai.');
-console.log('LULUS: hasil seri ditandai belum jelas tanpa ambang skor rekaan.');
+console.log('LULUS: hasil belum disimpulkan bila gejala, skor tertinggi, atau jarak skor belum cukup.');

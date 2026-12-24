@@ -65,19 +65,7 @@
                 addUserMessage(`<p>Saya tidak yakin apakah mengalami ${lbl}.</p>`);
             }
             updateLiveDashboard();
-            if (safetyAlerts.length > 0) {
-                safetyAlerts.forEach(alert => {
-                    addSystemMessage(`<div class="safety-alert" role="alert"><strong>Perhatian:</strong> ${alert.message}</div>`);
-                });
-                state.safetyAlertActive = true;
-                state.phase = 'FINISHED';
-                state.followUpQueue = [];
-                setInputEnabled(false);
-                document.getElementById('chipsWrapper').classList.add('hidden');
-                updateLiveDashboard();
-                addSystemMessage('<p>Saya hentikan pertanyaan skrining agar Anda bisa mengikuti arahan keselamatan di atas terlebih dahulu.</p>');
-                return;
-            }
+            if (activateSafetyAlerts(safetyAlerts)) return;
             buildFollowUpQueue();
             setTimeout(askNextFollowUp, 260);
         }

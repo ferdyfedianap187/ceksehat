@@ -11,13 +11,13 @@
         }
 
         function renderResultCard(results) {
-            const totalActive = state.confirmedSymptoms.size + state.deniedSymptoms.size;
-            if (isPredictionUncertain(results, totalActive)) {
+            if (isPredictionUncertain(results, state.confirmedSymptoms.size)) {
                 renderUncertainResultCard(results);
                 return;
             }
             const top = results[0];
             const alts = results.slice(1, 3);
+            const dengueIsVisibleCandidate = results.slice(0, 3).some(result => result.diagnosis === 'Demam Berdarah (DBD)');
             const info = DISEASE_INFO[top.diagnosis];
             const uClass = info.urgency === 'Tinggi' ? 'high' : (info.urgency === 'Sedang' ? 'medium' : 'low');
 
@@ -83,6 +83,7 @@
                     </div>
 
                     <div class="result-body">
+                        ${dengueIsVisibleCandidate && top.diagnosis !== 'Demam Berdarah (DBD)' ? renderDengueSafetyNotice() : ''}
                         <!-- Mengapa Hasil Ini Muncul? -->
                         <div class="info-block teal">
                             <div class="block-title">Mengapa Hasil Ini Muncul?</div>
@@ -95,6 +96,11 @@
                             <ul class="clean-list">
                                 ${info.solutions.map(s => `<li><span style="color:var(--primary);font-weight:700;">&bull;</span><span>${s}</span></li>`).join('')}
                             </ul>
+                        </div>
+
+                        <div class="info-block amber medication-note" role="note">
+                            <div class="block-title">Catatan tentang Obat</div>
+                            <p>Hasil ini tidak mempertimbangkan usia, kehamilan/menyusui, alergi, penyakit lain, atau obat yang sedang digunakan. Jadi, ini bukan rekomendasi obat atau dosis. Tanyakan kepada dokter atau apoteker sebelum memakai obat. Jika DBD mungkin terjadi, hindari ibuprofen dan aspirin sampai mendapat arahan tenaga kesehatan.</p>
                         </div>
 
                         <!-- Do & Don't -->
@@ -150,6 +156,7 @@
         }
 
         function renderUncertainResultCard(results) {
+            const dengueIsVisibleCandidate = results.slice(0, 3).some(result => result.diagnosis === 'Demam Berdarah (DBD)');
             const candidates = results.slice(0, 3).map(result => `
                 <div class="diff-card">
                     <div class="diff-card-top"><span>${result.diagnosis}</span><span>${result.percentage.toFixed(1)}%</span></div>
@@ -161,15 +168,16 @@
                         <div class="result-badges"><span class="uncertain-badge">Belum Cukup Data</span></div>
                         <div class="result-eyebrow">Hasil Skrining Awal</div>
                         <h3 class="result-disease">Belum Bisa Dikerucutkan</h3>
-                        <p class="result-desc">Keluhan yang Anda sebutkan masih mirip dengan beberapa kondisi sekaligus.</p>
+                        <p class="result-desc"><strong>Belum bisa disimpulkan.</strong> Keluhan Anda masih mirip dengan beberapa kondisi di bawah ini. Periksakan ke tenaga kesehatan bila keluhan berlanjut atau memberat.</p>
                     </div>
                     <div class="result-body">
+                        ${dengueIsVisibleCandidate ? renderDengueSafetyNotice() : ''}
                         <p class="result-desc">Angka di bawah hanya membandingkan pola gejala dengan contoh simulasi. Angka ini bukan peluang medis atau diagnosis.</p>
                         <div>
                             <div class="block-title">3 kecocokan teratas</div>
                             <div class="uncertain-candidates">${candidates}</div>
                         </div>
-                        <p class="result-desc">Periksa ke tenaga kesehatan bila keluhan mengganggu atau memberat. Anda juga bisa mulai ulang dan menambahkan gejala lain yang dirasakan.</p>
+                        <p class="result-desc">Hasil ini belum cukup kuat untuk menyebut satu penyakit. Anda bisa menambahkan gejala lain yang benar-benar dirasakan atau berkonsultasi dengan tenaga kesehatan.</p>
                         <div class="result-actions">
                             <button type="button" class="btn btn-secondary" onclick="resetConsultation()">Mulai Konsultasi Baru</button>
                             <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak / Simpan Ringkasan (PDF)</button>
@@ -183,6 +191,20 @@
             const chat = document.getElementById('chatMessages');
             chat.appendChild(row);
             chat.scrollTop = chat.scrollHeight;
+        }
+
+        function renderDengueSafetyNotice() {
+            return `
+                <div class="info-block amber dengue-safety-notice" role="alert">
+                    <div class="block-title">Waspada demam berdarah</div>
+                    <p>Demam yang turun belum tentu berarti sembuh. Fase berbahaya dapat muncul saat demam turun, sering sekitar hari ke-3 sampai ke-7 sejak gejala pertama. Segera ke IGD jika muncul satu saja tanda berikut, meskipun demam sudah turun:</p>
+                    <ul class="clean-list">
+                        <li><span>&#9888;</span><span>Nyeri perut hebat atau muntah terus-menerus.</span></li>
+                        <li><span>&#9888;</span><span>Mimisan, gusi berdarah, muntah darah, atau BAB berdarah/hitam.</span></li>
+                        <li><span>&#9888;</span><span>Napas cepat, gelisah, sangat haus, sangat lemas, atau kulit pucat dan dingin.</span></li>
+                    </ul>
+                    <p><strong>Hindari ibuprofen dan aspirin</strong> jika DBD mungkin terjadi, sampai mendapat arahan tenaga kesehatan.</p>
+                </div>`;
         }
 
         function toggleAccordion(id) {

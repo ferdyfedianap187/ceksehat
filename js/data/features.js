@@ -26,7 +26,7 @@
                 description: 'Infeksi virus pada saluran pernapasan atas yang umum terjadi dan mudah menular melalui percikan udara.',
                 solutions: [
                     'Istirahat cukup (7–8 jam sehari) agar sistem imun dapat melawan infeksi virus.',
-                    'Konsumsi penurun demam/pereda nyeri bebas (seperti Paracetamol) sesuai dosis anjuran.',
+                    'Jika mempertimbangkan obat untuk demam atau nyeri, tanyakan dahulu kepada dokter atau apoteker apakah obat itu cocok untuk Anda.',
                     'Gunakan uap air hangat atau semprotan saline untuk melegakan hidung tersumbat.'
                 ],
                 recommended: [
@@ -71,7 +71,7 @@
                 description: 'Infeksi virus dengue yang ditularkan melalui gigitan nyamuk Aedes aegypti dan memerlukan pemantauan kadar trombosit.',
                 solutions: [
                     'Segera ke dokter atau IGD untuk pemeriksaan darah (cek trombosit dan hematokrit).',
-                    'Kompres hangat pada lipatan tubuh dan konsumsi Paracetamol untuk menurunkan demam.',
+                    'Jangan memilih obat penurun demam sendiri; konsultasikan dulu dengan dokter atau apoteker.',
                     'Pantau kecukupan cairan setiap jam untuk mencegah dehidrasi.'
                 ],
                 recommended: [
@@ -79,19 +79,21 @@
                     'Istirahat total di tempat tidur dan hindari gigitan nyamuk.'
                 ],
                 notRecommended: [
-                    'Dilarang mengonsumsi Ibuprofen atau Aspirin karena berisiko memicu perdarahan.',
+                    'Jika DBD dicurigai, hindari ibuprofen dan aspirin sampai mendapat arahan tenaga kesehatan karena dapat meningkatkan risiko perdarahan.',
                     'Jangan menunda tes darah jika demam tinggi menetap 2–3 hari.'
                 ],
                 redFlags: [
-                    'Mimisan, gusi berdarah, atau bintik merah yang meluas.',
-                    'Nyeri perut hebat, muntah terus-menerus, atau tangan/kaki dingin.'
+                    'Fase berbahaya bisa mulai saat demam turun, sering sekitar hari ke-3 sampai ke-7 sejak gejala pertama. Demam turun belum tentu berarti sembuh.',
+                    'Segera ke IGD jika ada nyeri perut hebat atau muntah terus-menerus.',
+                    'Segera ke IGD jika mimisan, gusi berdarah, muntah darah, atau BAB berdarah/hitam.',
+                    'Segera ke IGD jika napas cepat, gelisah, sangat haus, sangat lemas, atau kulit pucat dan dingin.'
                 ]
             },
             'Tipes (Demam Tifoid)': {
                 urgency: 'Tinggi',
                 description: 'Infeksi bakteri Salmonella typhi pada saluran pencernaan akibat makanan atau minuman yang kurang higienis.',
                 solutions: [
-                    'Kunjungi dokter untuk pemeriksaan laboratorium (tes Widal/Tubex) dan resep antibiotik.',
+                    'Periksakan diri ke dokter untuk memastikan penyebab dan menentukan pengobatan yang sesuai.',
                     'Istirahat total (bed rest) selama masa demam dan pemulihan.',
                     'Terapkan pola makan lunak porsi kecil namun sering.'
                 ],
@@ -112,7 +114,7 @@
                 urgency: 'Sedang',
                 description: 'Kondisi naiknya asam lambung ke kerongkongan atau iritasi dinding lambung yang memicu nyeri ulu hati dan mual.',
                 solutions: [
-                    'Konsumsi penetral asam lambung (Antasida) untuk meredakan keluhan awal.',
+                    'Bila mempertimbangkan obat untuk keluhan lambung, konsultasikan pilihan yang sesuai kepada dokter atau apoteker.',
                     'Duduk tegak dan longgarkan pakaian di sekitar perut.',
                     'Atur jadwal makan teratur dengan porsi kecil setiap 3–4 jam.'
                 ],
@@ -134,7 +136,7 @@
                 description: 'Peradangan saluran pencernaan akibat infeksi atau makanan tercemar yang ditandai dengan BAB cair berulang.',
                 solutions: [
                     'Cegah dehidrasi dengan minum Oralit setiap selesai BAB cair.',
-                    'Konsumsi suplemen Zinc dan probiotik sesuai aturan pakai.',
+                    'Sebelum memakai obat atau suplemen untuk diare, tanyakan kepada dokter atau apoteker, terutama untuk anak.',
                     'Ke dokter jika diare tidak membaik lebih dari 2 hari.'
                 ],
                 recommended: [
@@ -156,7 +158,7 @@
                 solutions: [
                     'Identifikasi dan jauhi pemicu alergi di sekitar kamar.',
                     'Cuci hidung dengan larutan saline (NaCl 0.9%).',
-                    'Gunakan obat antihistamin bebas bila gejala mengganggu.'
+                    'Jika gejala mengganggu, konsultasikan pilihan obat alergi kepada dokter atau apoteker.'
                 ],
                 recommended: [
                     'Rutin mengganti sprei dan membersihkan filter AC.',

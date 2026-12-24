@@ -121,3 +121,19 @@ Peringatan untuk sesak napas juga ditampilkan terpisah dari pencocokan gejala. P
 - Negasi tetap bekerja.
 - Tanda bahaya ditampilkan terpisah dan tidak digunakan untuk menebak diagnosis.
 - Jika sistem ragu, aplikasi meminta penjelasan atau pilihan gejala daripada membuat tebakan.
+
+## Pembaruan: Cakupan Kata “Tidak”
+
+Pembacaan penyangkalan kemudian diperbaiki agar kata “tidak” tidak otomatis membatalkan semua gejala yang muncul setelahnya. Kata tersebut sekarang harus berada dalam ungkapan langsung dengan gejala; kata kerja atau keluhan lain di antaranya memutus cakupan. Pengecualian untuk gejala yang masih berlangsung juga mencakup contoh seperti `demam tidak kunjung turun`.
+
+Tes tambahan memeriksa empat kalimat yang sebelumnya salah, penyangkalan langsung seperti `saya tidak demam`, bentuk gejala yang masih berlangsung, serta contoh negasi lama seperti `tidak batuk dan pilek`. Pemeriksaan `tests/text-extraction.test.js` sekarang mencakup 25 kelompok tes otomatis. Pemeriksaan tampilan langsung di browser belum dilakukan.
+
+## Pembaruan: Tanda Bahaya dan Tombol
+
+Peringatan sekarang juga mengenali sulit/tidak bisa bernapas, bibir membiru, nyeri dada, kejang, pingsan, perdarahan (termasuk `berak ada darahnya`), dan pikiran bunuh diri. Kata penyangkal diperiksa dekat dengan tanda yang disebut, sehingga `tidak bisa bernapas` tetap memunculkan peringatan, sedangkan `tidak sesak` tidak.
+
+Tombol tanda bahaya tersedia dan tetap terlihat di bawah tombol gejala. Memilih tombol `Sesak Napas` juga langsung menampilkan peringatan. Ketika peringatan aktif, skrining dihentikan supaya pengguna melihat arahan keselamatan terlebih dahulu. Tanda bahaya tidak dimasukkan ke model untuk menebak penyakit.
+
+Peringatan menyarankan menghubungi PSC 119 atau ke IGD untuk keadaan fisik yang mendesak. Pesan pikiran bunuh diri juga menyebut Healing119.id / 119 ekstensi 8. Ini adalah panduan keselamatan umum, bukan penilaian atau diagnosis medis.
+
+Verifikasi: `node tests/text-extraction.test.js` (28 kelompok lulus, termasuk contoh tanda bahaya dan penyangkalan) dan `node tests/follow-up.test.js` (lulus). Tampilan browser belum diuji langsung.
